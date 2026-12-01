@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { ArrowRight, Check, ClipboardList, LogOut, Mail, Package, TriangleAlert } from 'lucide-react';
+import { ArrowRight, Check, ClipboardList, FileText, LogOut, Mail, Package, TriangleAlert } from 'lucide-react';
 import { SettingsList, SettingsRow } from '@/components/glas';
 import { createClient } from '@/lib/supabase/server';
 import { endingModules, modulesExpired, moduleUntil, planFromMetadata, purchasedModules, renewingModules } from '@/lib/entitlements';
@@ -14,6 +14,8 @@ import AppShell from '../../components/AppShell';
 import LogoutButton from './LogoutButton';
 import CancelSubscription from './CancelSubscription';
 import { listLiveSubscriptions } from '@/lib/subscriptions';
+import { listInvoiceablePayments } from '@/lib/invoices/server';
+import InvoiceDownload from './InvoiceDownload';
 import { euro } from '@/lib/pricing';
 import { fetchPortalMenu } from '@/lib/portal-menu';
 
@@ -44,7 +46,9 @@ export default async function ProfilePage({ params }: { params: Promise<{ locale
   // Read live from Mollie rather than from metadata — see lib/subscriptions.ts. Returns [] when
   // Mollie is unreachable, which hides the section rather than showing a wrong billing state.
   const customerId = typeof meta.mollie_customer_id === 'string' ? meta.mollie_customer_id : null;
-  const subscriptions = customerId ? await listLiveSubscriptions(customerId) : [];
+  const [subscriptions, invoices] = customerId
+    ? await Promise.all([listLiveSubscriptions(customerId), listInvoiceablePayments(customerId)])
+    : [[], []];
   const monthlyCents = subscriptions.reduce((n, s) => n + s.amountCents, 0);
   const nextPayment = subscriptions
     .map(s => s.nextPaymentDate)
@@ -217,6 +221,31 @@ export default async function ProfilePage({ params }: { params: Promise<{ locale
               }))}
             </ul>
           </section>
+
+          {invoices.length > 0 && (
+            <section className="g-card g-card-wide" aria-labelledby="prof-invoices">
+              <div className="g-card-h"><h2 id="prof-invoices">{t('invoices_title')}</h2></div>
+              <p className="g-mp-small">{t('invoices_intro')}</p>
+              <SettingsList>
+                {invoices.map(inv => {
+                  const title = inv.description.replace(/^Inburgering Oefenen\s+—\s+(erbij tot \S+:\s+)?/, '');
+                  return (
+                    <SettingsRow
+                      key={inv.id}
+                      icon={<FileText />}
+                      title={title}
+                      sub={
+                        <span className="g-tnum">
+                          {t('invoices_paid_on', { date: formatLocalDate(inv.paidOn, locale) })} · {euro(inv.amountCents)}
+                        </span>
+                      }
+                      control={<InvoiceDownload paymentId={inv.id} label={title} />}
+                    />
+                  );
+                })}
+              </SettingsList>
+            </section>
+          )}
         </div>
 
         {plan === 'free' && (
@@ -230,6 +259,13 @@ export default async function ProfilePage({ params }: { params: Promise<{ locale
   );
 }
 
+
+/** `2026-08-31` in de taal van de pagina, op UTC-middag zodat er geen dag verschuift. */
+function formatLocalDate(iso: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-u-nu-latn' : locale, {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+  }).format(new Date(`${iso}T12:00:00Z`));
+}
 
 /** `2026-08-31` → `31 augustus 2026`. Mollie returns plain dates, so no timezone shifting. */
 function formatDutchDate(iso: string): string {

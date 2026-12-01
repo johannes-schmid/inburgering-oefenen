@@ -3,6 +3,13 @@
 Append-only log of successes and failures from each working session.
 Read this at the start of every session and apply lessons before writing code.
 
+## 2026-12-01 — Facturen downloaden vanuit /dashboard/profiel
+
+**Changed:** `supabase/migrations/20261201120000_invoices.sql` (tabel `invoices` + `issue_invoice()`), `lib/invoices/{core,server,html}.ts`, `app/api/factuur/[paymentId]/route.ts`, `InvoiceDownload.tsx` + sectie Facturen in `dashboard/profiel/page.tsx`, zes teksten × nl/en/ar, `tests-unit/invoices.test.ts`.
+**Outcome:** SUCCESS (tsc schoon, vitest 896/896, `next build` groen; PDF lokaal gedownload tegen Mollie-testbetalingen, betaling van een ander account → 404, anoniem → login)
+**What worked / went wrong:** Mollie levert geen facturen aan klanten, en `payments` bevat de maandelijkse incasso's niet — de lijst komt dus live uit `customerPayments`. Het factuurnummer moet doorlopend zijn; een `serial` laat gaten bij een rollback, dus `issue_invoice()` kent max + 1 toe onder een advisory lock en is idempotent op de betaling-id. De PDF gaat via `page.setContent()` in plaats van een pagina-URL: dan bestaat er geen publieke factuurpagina en is er geen token nodig. De eerste versie had `user_id … ON DELETE RESTRICT`; omgezet naar `SET NULL` (alleen lokaal gedraaid) omdat een factuur zeven jaar moet blijven, ook als het account weg is.
+**Lesson:** Voor alles wat over geld gaat is Mollie de bron, niet onze eigen tabellen — die zien alleen wat via onze routes liep. En een fiscaal document krijgt zijn nummer onder een lock, niet uit een sequence.
+
 ## 2026-11-13 — B1 Luisteren publiek: format geteld, gratis taster, "komt eraan" weg
 
 **Changed:** `data/skills.ts` (b1 luisteren 39 vragen / 90 min + regels, gelijk aan `exam_formats`), `lib/free-practice-db.ts` (`b1:luisteren` uit examens 1–10), `HomeTracks.tsx` (noot weg), acht teksten × nl/en/ar in `messages/`, en de tests die het gat vastpinden (`skills`, `length-targets`, `portal-crumbs`, `tests/seo.spec.js`).
