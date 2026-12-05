@@ -1,6 +1,6 @@
 {
   "$comment": "De to-dolijst op /admin/seo, in het Engels (besluit eigenaar, 26-10). De zaterdagrun (/seo-weekly) schrijft dit bestand: nieuwe taken erbij, status bijwerken, nooit een id hergebruiken. Elke taak heeft why, steps en expect. Ambers taken dragen minutes, en hun som per week blijft onder rules.amber_minutes_per_week in config.json.",
-  "updated": "2026-11-07",
+  "updated": "2026-12-05",
   "items": [
     {
       "id": "2026-10-26-manual-actions",
@@ -311,6 +311,23 @@
       ],
       "expect": "From W46 the Saturday mail arrives; until then the push notification is the only signal.",
       "source": "seo-agent/data/2026-W45/index.json",
+      "status": "open"
+    },
+    {
+      "id": "2026-12-05-w49-landing-schrijven",
+      "created": "2026-12-05",
+      "site": "inburgering",
+      "owner": "eigenaar",
+      "kind": "content",
+      "priority": "next",
+      "task": "Decide on the proposed landing page /nl/schrijven-a2-gezakt",
+      "why": "\"a2 schrijven\" has 198 impressions, 0 clicks, position 24.7 (data/2026-W49/gsc.json current.query); no page answers a failed Schrijven part.",
+      "steps": [
+        "Open /admin/seo, filter Landing pages, and approve or dismiss 2026-W49-schrijven-a2-gezakt.",
+        "If approved, Amber reviews the copy before it goes live."
+      ],
+      "expect": "If built and indexed, impressions for \"a2 schrijven\" and clicks to /nl/schrijven-a2-gezakt visible in the 28-day window ending around 2027-01-30.",
+      "source": "seo-agent/landing-pages.json",
       "status": "open"
     }
   ]

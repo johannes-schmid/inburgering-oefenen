@@ -1,6 +1,6 @@
 {
   "$comment": "Voorgestelde landingspagina's (richting A, 'probeer direct': de pagina opent met een echte, nagekeken examenopgave en één knop 'Start gratis' naar het platform; geen prijzen). De zaterdagrun (/seo-weekly) zet hier elke week twee à drie varianten bij en werkt de status bij; ze verschijnen als rij op /admin/seo, achter het filter Landing pages. Ids nooit hergebruiken; een idee dat afvalt krijgt status 'dismissed' en blijft staan. Teksten zijn Engels (besluit eigenaar, 26-10): ze zijn voor de eigenaar.",
-  "updated": "2026-11-16",
+  "updated": "2026-12-05",
   "rules": {
     "direction": "A",
     "suggestions_per_week": [
@@ -110,6 +110,52 @@
       "owner": "amber",
       "note": "Built 16-11, reviewed by Amber and live 16-11 (owner chose not to wait for week 48): indexable (nl only), in the sitemap.",
       "live": "2026-11-16"
+    },
+    {
+      "id": "2026-W49-schrijven-a2-gezakt",
+      "created": "2026-12-05",
+      "week": "2026-W49",
+      "status": "suggested",
+      "kind": "new",
+      "path": "/nl/schrijven-a2-gezakt",
+      "query": "a2 schrijven",
+      "title": "Schrijven A2 gezakt? Oefen je e-mail opnieuw",
+      "variant": "Hero opens on the Schrijven A2 exam-1 e-mail task with a live word counter and the rubric criteria listed (never the model answer). One button: Start gratis, to Schrijven A2 exam 1. Below: the four Schrijven task types, five checkable DUO facts, Amber, FAQ. Different part and question from /herexamen (four tabs) and /voorbeeldvragen (all parts).",
+      "demand": 198,
+      "evidence": "\"a2 schrijven\": 198 impressions, 0 clicks, position 24.7 in the 28 days to 12-02 (gsc.json current.query); /nl/oefenexamen/a2/schrijven has 877 impressions at position 33.8 but is a practice page, not an answer to a failed part.",
+      "competitor": "Not researched this week; competitors-analysis.json not re-read for this row.",
+      "why": "Schrijven is the part people fail on and our module is per part. A page for the specific failed-Schrijven question, with a working task in the hero, is something no practice page answers.",
+      "checks": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "owner": "amber",
+      "note": "Suggestion only, not built. Needs owner approval and Amber review. Any retake rule must come from SEO/facts.md first."
+    },
+    {
+      "id": "2026-W49-ona-voorbeeldopdracht",
+      "created": "2026-12-05",
+      "week": "2026-W50",
+      "status": "suggested",
+      "kind": "new",
+      "path": "/nl/ona",
+      "query": "ona examen oefenen",
+      "title": "ONA oefenen: probeer een portfolio-kaart direct",
+      "variant": "Hero opens on one ONA portfolio card with its check, button Start gratis. Held back from a new URL this week (one new URL per week).",
+      "demand": 154,
+      "evidence": "\"ona examen oefenen\": 154 impressions, 0 clicks, position 26.6 (gsc.json current.query).",
+      "competitor": "Not researched this week.",
+      "why": "ONA is live, but data/ona is still unreviewed; the copy must not say nagekeken door de docent until isOnaReviewed(). Amber review is a precondition.",
+      "checks": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "owner": "amber",
+      "note": "No public /nl/ona page exists (only /dashboard/ona), so this is a new URL, deferred to W50 under the one-new-URL-per-week rule. Blocked on Amber checking data/ona."
     }
   ]
 }

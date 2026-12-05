@@ -37,7 +37,8 @@
       "metric": "indexed + clicks on /privacybeleid",
       "source": "LEARNINGS 2026-10-05",
       "window_end": "2026-11-09",
-      "verdict": null
+      "verdict": "inconclusive",
+      "verdict_note": "/nl/privacybeleid komt in geen van beide vensters voor in gsc.json (page: 0 vertoningen, 08-10..04-11 en 05-11..02-12), dus onder de 50 vertoningen; er is niets te vergelijken. Wel geen teken van kannibalisatie op merkquery's: /nl blijft de enige pagina op die query's."
     },
     {
       "id": "2026-10-11-echte-docent",
