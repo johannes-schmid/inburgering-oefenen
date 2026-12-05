@@ -64,6 +64,22 @@
       "pages": 177,
       "gsc": true,
       "triage": "2026-10-26"
+    },
+    {
+      "week": "2026-W49",
+      "date": "2026-12-02",
+      "site": 66,
+      "sections": {
+        "core": 8.1,
+        "practice": 8.3,
+        "blog": 5.5,
+        "translations": 2.3,
+        "knm": 4,
+        "guides": 5.8
+      },
+      "pages": 177,
+      "gsc": true,
+      "triage": "2026-10-26"
     }
   ]
 }

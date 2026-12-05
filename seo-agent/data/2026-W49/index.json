@@ -1,0 +1,15 @@
+{
+  "week": "2026-W49",
+  "generated_at": "2026-12-05T02:50:19.655Z",
+  "sources": {
+    "gsc": "ok (7s)",
+    "bing": "ok (4s)",
+    "posthog": "ok (11s)",
+    "health": "ok (26s)",
+    "competitors": "ok (72s)",
+    "indexing": "ok (160s)",
+    "backlinks": "ok (1s)",
+    "geo": "skipped: oneven week (2026-W49); GEO draait in even weken"
+  },
+  "geo_due": false
+}
