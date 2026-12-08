@@ -86,6 +86,50 @@ const ZOOM_STAPPEN = [1, 1.15, 1.3, 1.5] as const;
 const ZOOM_KEY = 'examen-zoom';
 
 /**
+ * Een lopende zitting van een ingelogde kandidaat, bewaard op dit apparaat.
+ *
+ * Zonder dit was een herladen pagina, een telefoon die het tabblad weggooit of het kruisje de hele
+ * zitting kwijt: de antwoorden gaan pas bij het inleveren de database in, en `exam_attempts` hield
+ * alleen een lege rij over (een klant had er negen op vijf dagen, 07-12). `localStorage` en niet de
+ * database: het moet ook werken als het netwerk wegvalt, en een half examen is geen uitslag.
+ *
+ * De klok staat stil zolang de kandidaat weg is (besluit eigenaar, 08-12): `secondsLeft` is wat er
+ * over was op het moment van weggaan, niet een eindtijd. Spreken wordt niet bewaard — opnames zijn
+ * blobs en kunnen niet mee, en een hervat Spreken-examen zonder zijn opnames is een ander examen.
+ */
+type SavedSitting = {
+  v: 1;
+  attemptId: number | null;
+  idx: number;
+  secondsLeft: number;
+  /** vraag-id → optie-id */
+  chosen: Record<number, number>;
+  written: Record<number, WritingAnswer>;
+  flags: Record<number, true>;
+  feedbackMode: FeedbackMode;
+  savedAt: number;
+};
+/** Een zitting die een week niet is aangeraakt, is vergeten. */
+const ZITTING_GELDIG_MS = 7 * 24 * 60 * 60 * 1000;
+const zittingKey = (userId: string, examId: number) => `examen-zitting:${userId}:${examId}`;
+
+function readSavedSitting(userId: string, examId: number): SavedSitting | null {
+  try {
+    const raw = window.localStorage.getItem(zittingKey(userId, examId));
+    if (!raw) return null;
+    const z = JSON.parse(raw) as SavedSitting;
+    const leeg = Object.keys(z.chosen ?? {}).length === 0 && Object.keys(z.written ?? {}).length === 0;
+    if (z.v !== 1 || Date.now() - z.savedAt > ZITTING_GELDIG_MS || z.secondsLeft <= 0 || leeg) {
+      window.localStorage.removeItem(zittingKey(userId, examId));
+      return null;
+    }
+    return z;
+  } catch {
+    return null; // privévenster of kapotte JSON: dan begint hij gewoon opnieuw
+  }
+}
+
+/**
  * Whether feedback is shown during the sitting.
  *
  * `practice` is the default and shows the rubric result after each answer — the owner's decision,
@@ -271,6 +315,8 @@ export default function ExamShell({ content, canSeeExplanations, guest = null }:
   const [written, setWritten] = useState<Record<number, WritingAnswer>>({});
   const [spoken, setSpoken] = useState<Record<number, SpeakingAnswer>>({});
   const [attemptId, setAttemptId] = useState<number | null>(null);
+  /** Een onafgemaakte zitting op dit apparaat — zie `SavedSitting`. */
+  const [saved, setSaved] = useState<SavedSitting | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -330,9 +376,61 @@ export default function ExamShell({ content, canSeeExplanations, guest = null }:
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
-      setUserId(session?.user?.id ?? null);
+      const uid = session?.user?.id ?? null;
+      setUserId(uid);
+      if (uid && !guest && exam.skill !== 'spreken') setSaved(readSavedSitting(uid, exam.id));
     });
-  }, [supabase]);
+  }, [supabase, guest, exam.skill, exam.id]);
+
+  /* ── Hervatten (ingelogd) — zie `SavedSitting` ── */
+
+  const kanHervatten = Boolean(userId) && !guest && exam.skill !== 'spreken';
+  const idxRef = useRef(idx);
+  useEffect(() => { idxRef.current = idx; }, [idx]);
+  const flagsRef = useRef(flags);
+  useEffect(() => { flagsRef.current = flags; }, [flags]);
+  const feedbackModeRef = useRef(feedbackMode);
+  useEffect(() => { feedbackModeRef.current = feedbackMode; }, [feedbackMode]);
+
+  const bezig = phase === 'exam' || phase === 'part' || phase === 'tekstintro';
+  const saveSitting = useCallback(() => {
+    if (!kanHervatten || !userId) return;
+    const chosenIds: Record<number, number> = {};
+    for (const [qid, o] of Object.entries(chosenRef.current)) chosenIds[Number(qid)] = o.id;
+    const z: SavedSitting = {
+      v: 1,
+      attemptId: attemptRef.current,
+      idx: idxRef.current,
+      secondsLeft: secondsRef.current,
+      chosen: chosenIds,
+      written: writtenRef.current,
+      flags: flagsRef.current,
+      feedbackMode: feedbackModeRef.current,
+      savedAt: Date.now(),
+    };
+    try { window.localStorage.setItem(zittingKey(userId, exam.id), JSON.stringify(z)); } catch { /* volle opslag */ }
+  }, [kanHervatten, userId, exam.id]);
+
+  function forgetSitting() {
+    if (!userId) return;
+    try { window.localStorage.removeItem(zittingKey(userId, exam.id)); } catch { /* idem */ }
+  }
+
+  // Bij elke antwoord- of stapwissel, en op het moment dat de pagina verdwijnt (herladen, tabblad
+  // dicht, telefoon op slot) — dat laatste vangt de resterende tijd precies.
+  useEffect(() => {
+    if (bezig && !submitted && !submitting) saveSitting();
+  }, [bezig, submitted, submitting, chosen, written, flags, idx, saveSitting]);
+  useEffect(() => {
+    if (!bezig || submitted || submitting) return;
+    const onHide = () => { if (document.visibilityState === 'hidden') saveSitting(); };
+    window.addEventListener('pagehide', saveSitting);
+    document.addEventListener('visibilitychange', onHide);
+    return () => {
+      window.removeEventListener('pagehide', saveSitting);
+      document.removeEventListener('visibilitychange', onHide);
+    };
+  }, [bezig, submitted, submitting, saveSitting]);
 
   /**
    * Local-only: jump into the middle of a sitting or straight onto the result screen.
@@ -500,24 +598,56 @@ export default function ExamShell({ content, canSeeExplanations, guest = null }:
 
   /* ── Lifecycle ── */
 
-  async function startExam() {
+  async function startExam(resume?: SavedSitting) {
     restoreZoom();
-    secondsRef.current = exam.duration_seconds;
-    setSecondsLeft(exam.duration_seconds);
-    setIdx(0);
-    setPhase(phaseFor(0));
+    let start = 0;
+    if (resume) {
+      const picks: Record<number, OptionItem> = {};
+      for (const step of steps) {
+        if (step.kind !== 'mcq') continue;
+        const option = step.question.options.find(o => o.id === resume.chosen[step.question.id]);
+        if (option) picks[step.question.id] = option;
+      }
+      setChosen(picks);
+      chosenRef.current = picks;
+      setWritten(resume.written ?? {});
+      writtenRef.current = resume.written ?? {};
+      setFlags(resume.flags ?? {});
+      setFeedbackMode(resume.feedbackMode);
+      start = Math.min(Math.max(resume.idx, 0), Math.max(totalItems - 1, 0));
+      // Streng luisteren gaat alleen vooruit: stond hij op een vraag die al beantwoord is, dan
+      // begint hij bij de eerstvolgende open vraag in plaats van het fragment nog eens te horen.
+      if (strengLuisteren) {
+        for (;;) {
+          const st = steps[start];
+          if (start >= totalItems - 1 || st?.kind !== 'mcq' || !picks[st.question.id]) break;
+          start++;
+        }
+      }
+      setSaved(null);
+    }
+    const seconds = resume ? resume.secondsLeft : exam.duration_seconds;
+    secondsRef.current = seconds;
+    setSecondsLeft(seconds);
+    setIdx(start);
+    idxRef.current = start;
+    setPhase(phaseFor(start));
 
     stopTimer();
     timerRef.current = setInterval(() => {
       secondsRef.current--;
       setSecondsLeft(secondsRef.current);
       if (secondsRef.current <= 0) { stopTimer(); void submitExam(); }
+      else if (secondsRef.current % 15 === 0) saveSitting();
     }, 1000);
 
     sendGAEvent('event', 'exam_started', { skill: exam.skill, exam_number: exam.number });
-    track('exam_started', { source: 'oefenexamen', skill: exam.skill, exam_number: exam.number });
+    track('exam_started', { source: 'oefenexamen', skill: exam.skill, exam_number: exam.number, resumed: Boolean(resume) });
 
-    if (userId) {
+    if (resume?.attemptId) {
+      attemptRef.current = resume.attemptId;
+      setAttemptId(resume.attemptId);
+    } else if (userId) {
       const id = await startExamAttempt(supabase, {
         userId, skill: exam.skill, level: exam.level, examNumber: exam.number, examId: exam.id,
         feedbackMode: isOpenSkill ? feedbackMode : knmFeedback ? 'practice' : 'exam',
@@ -599,6 +729,7 @@ export default function ExamShell({ content, canSeeExplanations, guest = null }:
     if (submitting || submitted) return;
     setSubmitting(true);
     stopTimer();
+    forgetSitting();
 
     const answers = chosenRef.current;
     const computed = Object.values(answers).filter(o => o.is_correct).length;
@@ -876,6 +1007,12 @@ export default function ExamShell({ content, canSeeExplanations, guest = null }:
         /* Het instructiescherm gaat vóór `startExam`, niet erna: daar begint de klok van 90
            minuten, en de uitleg lezen hoort de kandidaat geen examentijd te kosten. */
         onStart={() => (strengLuisteren ? setPhase('instructie') : void startExam())}
+        resume={saved ? {
+          answered: Object.keys(saved.chosen).length + Object.values(saved.written).filter(w => w?.text?.trim() || w?.json).length,
+          minutesLeft: Math.max(1, Math.ceil(saved.secondsLeft / 60)),
+          onResume: () => void startExam(saved),
+          onRestart: () => { forgetSitting(); setSaved(null); },
+        } : null}
       />
     );
   }
@@ -936,7 +1073,7 @@ export default function ExamShell({ content, canSeeExplanations, guest = null }:
   );
   const zoomStyle = zoom > 0 ? ({ zoom: ZOOM_STAPPEN[zoom] } as React.CSSProperties) : undefined;
   const closeDialog = closing && (
-    <CloseDialog href={dashboardHref} onStay={() => setClosing(false)} />
+    <CloseDialog href={dashboardHref} onStay={() => setClosing(false)} resumable={kanHervatten} onLeave={saveSitting} />
   );
 
   if (phase === 'part') {
@@ -1677,7 +1814,13 @@ function ExamBar({
 }
 
 /** Stoppen gaat niet per ongeluk: het kruisje vraagt het eerst. */
-function CloseDialog({ href, onStay }: { href: React.ComponentProps<typeof Link>['href']; onStay: () => void }) {
+function CloseDialog({ href, onStay, resumable, onLeave }: {
+  href: React.ComponentProps<typeof Link>['href'];
+  onStay: () => void;
+  /** Bewaart deze zitting zich op dit apparaat? Dan zegt de tekst dat je later verdergaat. */
+  resumable: boolean;
+  onLeave: () => void;
+}) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onStay(); };
     window.addEventListener('keydown', onKey);
@@ -1687,12 +1830,16 @@ function CloseDialog({ href, onStay }: { href: React.ComponentProps<typeof Link>
     <div className="g-xdialog-stage" role="dialog" aria-modal="true" aria-labelledby="exam-close-title" onClick={onStay}>
       <div className="g-xdialog" onClick={e => e.stopPropagation()}>
         <h2 id="exam-close-title">Stoppen met dit examen?</h2>
-        <p>Je antwoorden worden niet ingeleverd. Je kunt het examen later opnieuw beginnen.</p>
+        <p>
+          {resumable
+            ? 'Je antwoorden worden niet ingeleverd. Op dit apparaat ga je later verder waar je was, met de tijd die je nog had.'
+            : 'Je antwoorden worden niet ingeleverd. Je kunt het examen later opnieuw beginnen.'}
+        </p>
         <div className="g-xdialog-act">
           <button type="button" className="g-btn g-btn-navy g-btn-sm" onClick={onStay} autoFocus>
             Verder met het examen
           </button>
-          <Link href={href} className={glasButton({ variant: 'ghost', size: 'sm' })}>
+          <Link href={href} onClick={onLeave} className={glasButton({ variant: 'ghost', size: 'sm' })}>
             Stoppen
           </Link>
         </div>
@@ -2165,6 +2312,7 @@ function ExamIntroScreen({
   feedbackMode,
   onFeedbackModeChange,
   onStart,
+  resume,
 }: {
   content: ExamContent;
   totalItems: number;
@@ -2181,6 +2329,8 @@ function ExamIntroScreen({
   feedbackMode: FeedbackMode;
   onFeedbackModeChange: (mode: FeedbackMode) => void;
   onStart: () => void;
+  /** Een onafgemaakte zitting op dit apparaat: dan is verdergaan de hoofdknop. */
+  resume: { answered: number; minutesLeft: number; onResume: () => void; onRestart: () => void } | null;
 }) {
   const { exam } = content;
   const empty = totalItems === 0;
@@ -2250,7 +2400,7 @@ function ExamIntroScreen({
           />
         )}
 
-        {isOpenSkill && !empty && (
+        {isOpenSkill && !empty && !resume && (
           <>
             <p className="g-xintro-q" id="exam-mode-q">Hoe wil je oefenen?</p>
             <fieldset className="g-xmode" aria-labelledby="exam-mode-q">
@@ -2284,6 +2434,23 @@ function ExamIntroScreen({
 
         {empty ? (
           <p>Dit examen heeft nog geen opgaven. Kom binnenkort terug.</p>
+        ) : resume ? (
+          <div className="g-xintro-resume">
+            <p>
+              Je was al bezig met dit examen: <b>{resume.answered} van {totalItems}</b> beantwoord,
+              nog <b>{resume.minutesLeft} {resume.minutesLeft === 1 ? 'minuut' : 'minuten'}</b> over.
+            </p>
+            <div className="g-xintro-resume-act">
+              <button type="button" onClick={resume.onResume} className="g-btn g-btn-navy g-btn-lg">
+                Ga verder
+                <ArrowRight className="rtl-flip" aria-hidden />
+              </button>
+              <button type="button" onClick={resume.onRestart} className="g-btn g-btn-ghost g-btn-lg">
+                <RotateCcw aria-hidden />
+                Opnieuw beginnen
+              </button>
+            </div>
+          </div>
         ) : (
           <button type="button" onClick={onStart} className="g-btn g-btn-navy g-btn-lg" style={{ alignSelf: 'flex-start' }}>
             Start het examen
