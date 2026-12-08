@@ -118,7 +118,7 @@ export default function McqQuestion({
             key={o.id}
             option={o}
             layout={q.option_layout}
-            answered={answered}
+            locked={answered && showFeedback}
             chosen={o.id === chosenId}
             isCorrect={o.is_correct}
             reveal={answered && showFeedback}
@@ -153,7 +153,7 @@ export default function McqQuestion({
 function OptionButton({
   option: o,
   layout,
-  answered,
+  locked,
   chosen,
   isCorrect,
   reveal,
@@ -163,7 +163,12 @@ function OptionButton({
 }: {
   option: OptionItem;
   layout: 'text' | 'image' | 'image_grid';
-  answered: boolean;
+  /**
+   * Vast na de keuze alleen waar het oordeel meteen zichtbaar wordt (KNM). In een examen zonder
+   * directe feedback mag je wisselen tot je inlevert, zoals bij DUO; `ExamShell` schrijft de
+   * antwoorden pas bij het inleveren weg, dus er blijft geen spoor van eerdere keuzes.
+   */
+  locked: boolean;
   chosen: boolean;
   isCorrect: boolean;
   reveal: boolean;
@@ -195,10 +200,10 @@ function OptionButton({
       role="radio"
       aria-checked={chosen}
       data-testid="answer-btn"
-      disabled={answered}
+      disabled={locked}
       onClick={onSelect}
       className={cls}
-      style={answered && !state ? { cursor: 'default' } : undefined}
+      style={locked && !state ? { cursor: 'default' } : undefined}
     >
       <span className="g-ans-k" aria-hidden>{o.label}</span>
 
