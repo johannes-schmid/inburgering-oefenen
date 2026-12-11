@@ -123,6 +123,30 @@
       "source": "recommendations.json 2026-10-26-consolidate-blog",
       "window_end": "2026-12-08",
       "verdict": null
+    },
+    {
+      "id": "2026-12-11-want-omdat-komma-title",
+      "date": "2026-12-11",
+      "site": "inburgering",
+      "page": "/nl/blog/want-of-omdat, /en/blog/want-or-omdat-dutch",
+      "change": "Title, H1 en description leiden met de komma ('Komma voor want of omdat? En welke kies je op het examen'); één zin over de komma in de opening; komma-vraag bovenaan de FAQ",
+      "hypothesis": "De pagina staat op positie ~8 voor 'komma voor want/omdat'-zoekvragen maar de titel noemt de komma niet; CTR stijgt van 0,4% naar >2% binnen 3 tot 4 weken",
+      "metric": "CTR en clicks op /nl/blog/want-of-omdat (W49: 6 clicks / 1.372 impressies, positie 7,7)",
+      "source": "handmatige analyse 2026-12-11 op data/2026-W49/gsc.json",
+      "window_end": "2027-01-08",
+      "verdict": null
+    },
+    {
+      "id": "2026-12-11-taalniveaus-a2-intent",
+      "date": "2026-12-11",
+      "site": "inburgering",
+      "page": "/nl/blog/taalniveaus-a1-a2-b1-nederlands, /en/blog/dutch-language-levels-a1-a2-b1",
+      "change": "Title/H1/description van 'Verschil tussen A1 en A2' naar 'A2 niveau Nederlands: wat kun je?'; nieuwe opening + kader 'Wat kun je op A2?' met link naar /oefenexamen/a2; FAQ 'Wat is A2 niveau Nederlands?' bovenaan",
+      "hypothesis": "De vertoningen komen van 'nederlands a2 niveau'/'a2 nederlands' (positie 23-60); de pagina beantwoordde 'verschil A1-A2'. Positie op die cluster verbetert richting top 15 en clicks stijgen binnen 4 tot 6 weken",
+      "metric": "clicks, impressies en positie op de 'a2 niveau'-queries van deze pagina (W49: 3 clicks / 3.351 impressies, positie 32,7)",
+      "source": "handmatige analyse 2026-12-11 op data/2026-W49/gsc.json",
+      "window_end": "2027-01-22",
+      "verdict": null
     }
   ]
 }

@@ -724,8 +724,8 @@ ${factAr('«Het afgelegde en beoordeelde examen kan niet worden ingezien door de
   // ───────────────────────────────────────────────────────────── 5. TAALNIVEAUS
   {
     slug: 'taalniveaus-a1-a2-b1-nederlands',
-    title: 'Verschil tussen A1 en A2 Nederlands (en B1) uitgelegd',
-    description: 'Wat is het verschil tussen A1 en A2 Nederlands? En tussen A2 en B1? Per vaardigheid uitgelegd, met het niveau dat je nodig hebt voor inburgering.',
+    title: 'A2 niveau Nederlands: wat kun je? A1, A2 en B1 uitgelegd',
+    description: 'Wat betekent A2 niveau Nederlands? Wat je op A2 kunt bij lezen, luisteren, schrijven en spreken, het verschil met A1 en B1, en welk niveau jij nodig hebt.',
     category: 'Thema-uitleg',
     categoryKey: 'uitleg',
     categoryColor: 'blue',
@@ -733,12 +733,16 @@ ${factAr('«Het afgelegde en beoordeelde examen kan niet worden ingezien door de
     dateModified: '2026-07-28',
     dateLabel: '28 juli 2026',
     breadcrumb: 'Taalniveaus A1, A2 en B1',
-    heroTitle: 'Verschil tussen A1 en A2 Nederlands (en B1) uitgelegd',
+    heroTitle: 'A2 niveau Nederlands: wat kun je? A1, A2 en B1 uitgelegd',
     heroSubtitle: 'A1 is losse zinnen. A2 is het dagelijks leven. B1 is een gesprek volgen zonder dat iemand langzamer praat.',
     image: '/images/blog/taalniveaus-a1-a2-b1-nederlands.jpg',
     imageAlt: 'Docent legt de taalniveaus A1, A2 en B1 Nederlands uit aan een cursist',
     readingMinutes: 8,
     faq: [
+      {
+        q: 'Wat is A2 niveau Nederlands?',
+        a: 'Op A2 red je je in het dagelijks leven. Je voert een eenvoudig gesprek over je werk, je familie, boodschappen of je gezondheid. Je leest korte teksten zoals een brief of een advertentie, en je schrijft een korte e-mail of vult een formulier in. A2 is het tweede van de zes niveaus van het Europees Referentiekader.',
+      },
       {
         q: 'Wat is het verschil tussen A1 en A2 Nederlands?',
         a: 'Op A1 begrijp je losse woorden en korte, langzame zinnen over heel bekende dingen. Op A2 kun je een eenvoudig gesprek voeren over het dagelijks leven: je werk, je familie, boodschappen, een afspraak bij de dokter. A2 is de eerste stap waarmee je je in Nederland zelf kunt redden in gewone situaties.',
@@ -769,13 +773,27 @@ ${factAr('«Het afgelegde en beoordeelde examen kan niet worden ingezien door de
       },
     ],
     articleHtml: `
-<p>Het <strong>verschil tussen A1 en A2 Nederlands</strong> is dit: op <strong>A1</strong> begrijp je losse woorden en korte zinnen als iemand langzaam praat. Op <strong>A2</strong> kun je een eenvoudig gesprek voeren over je dagelijks leven — je werk, je familie, boodschappen doen, een afspraak maken bij de dokter. Op <strong>B1</strong> kun je een normaal gesprek volgen op gewone snelheid en uitleggen waarom je iets vindt.</p>
+<p><strong>A2 niveau Nederlands</strong> betekent: je redt je in het dagelijks leven. Je voert een eenvoudig gesprek over je werk, je familie of een afspraak bij de dokter. Je leest een korte brief en je schrijft een korte e-mail. Je hebt nog wel hulp nodig: de ander praat duidelijk en herhaalt soms iets.</p>
+
+<div class="info-box info-box-green" id="a2-kort">
+  <p><strong>Wat kun je op A2?</strong></p>
+  <ul>
+    <li><span><strong>Lezen:</strong> korte teksten uit het dagelijks leven, zoals advertenties, brieven en formulieren.</span></li>
+    <li><span><strong>Luisteren:</strong> eenvoudige gesprekken over bekende dingen, als iemand duidelijk praat.</span></li>
+    <li><span><strong>Schrijven:</strong> een korte brief of e-mail, en een formulier invullen.</span></li>
+    <li><span><strong>Spreken:</strong> een eenvoudig gesprek over werk, familie, boodschappen en gezondheid.</span></li>
+  </ul>
+  <p>Wil je weten of jij dat al kunt? <a href="/nl/oefenexamen/a2">Doe een gratis oefenexamen A2</a>.</p>
+</div>
+
+<p>En het <strong>verschil tussen A1 en A2 Nederlands</strong>? Op <strong>A1</strong> begrijp je losse woorden en korte zinnen als iemand langzaam praat. Op <strong>A2</strong> kun je een eenvoudig gesprek voeren over je dagelijks leven — je werk, je familie, boodschappen doen, een afspraak maken bij de dokter. Op <strong>B1</strong> kun je een normaal gesprek volgen op gewone snelheid en uitleggen waarom je iets vindt.</p>
 
 <p>A1, A2, B1 en B2 zijn niveaus van het <strong>Europees Referentiekader (ERK)</strong>. Hieronder zie je per vaardigheid wat elk niveau betekent, en welk niveau je voor je inburgering nodig hebt.</p>
 
 <div class="article-toc">
   <p class="article-toc-title">In dit artikel</p>
   <ol>
+    <li><a href="#a2-kort">Wat kun je op A2?</a></li>
     <li><a href="#erk">Wat is het ERK?</a></li>
     <li><a href="#a1-a2">A1 versus A2: het echte verschil</a></li>
     <li><a href="#tabel">Alle niveaus per vaardigheid</a></li>
@@ -962,8 +980,8 @@ ${fact('Lezen 65 minuten, Luisteren 45 minuten, Schrijven 40 minuten (met pen en
     ctaLabel: 'Start gratis oefenexamen',
     translations: {
       en: {
-        heroTitle: 'The difference between A1 and A2 Dutch (and B1) explained',
-        description: 'What is the difference between A1 and A2 Dutch? And between A2 and B1? Explained per skill, with the level you need for integration.',
+        heroTitle: 'Dutch A2 level: what can you do? A1, A2 and B1 explained',
+        description: 'What does A2 level Dutch mean? What you can do at A2 in reading, listening, writing and speaking, how it differs from A1 and B1, and which level you need.',
         category: 'Topic explained',
         breadcrumb: 'Language levels A1, A2 and B1',
         dateLabel: '28 July 2026',
@@ -978,6 +996,7 @@ ${fact('Lezen 65 minuten, Luisteren 45 minuten, Schrijven 40 minuten (met pen en
         ctaDesc: 'Take a free practice exam at A2 level. No account needed, with an explanation for every question.',
         ctaLabel: 'Start a free practice exam',
         faq: [
+          { q: 'What is A2 level Dutch?', a: 'At A2 you can manage in everyday life. You can hold a simple conversation about your work, your family, shopping or your health. You can read short texts such as a letter or an advert, and write a short email or fill in a form. A2 is the second of the six levels of the Common European Framework of Reference.' },
           { q: 'What is the difference between A1 and A2 Dutch?', a: 'At A1 you understand isolated words and short, slow sentences about very familiar things. At A2 you can hold a simple conversation about everyday life: your work, your family, shopping, an appointment at the doctor. A2 is the first level at which you can manage ordinary situations in the Netherlands yourself.' },
           { q: 'What is the difference between A2 and B1?', a: 'At A2 you need help: people speak more slowly and repeat themselves. At B1 you can follow a normal conversation at normal speed, give an opinion and explain why you hold it. B1 is a substantial step up from A2, not a small one.' },
           { q: 'Which level do I need for my integration?', a: 'It depends on your learning route, which is set out in your personal integration and participation plan (PIP). The B1 route targets B1, the education route B1 or higher, and the self-reliance route A1. The municipality decides this with you. Check Mijn Inburgering if you are unsure.' },
@@ -987,7 +1006,20 @@ ${fact('Lezen 65 minuten, Luisteren 45 minuten, Schrijven 40 minuten (met pen en
           { q: 'Can I be at different levels for reading and speaking?', a: 'Yes, and it is completely normal. Many people read better than they speak, or understand more than they can write. That is why the integration exam tests each part separately, with its own result.' },
         ],
         articleHtml: `
-<p>The <strong>difference between A1 and A2 Dutch</strong> is this: at <strong>A1</strong> you understand isolated words and short sentences when someone speaks slowly. At <strong>A2</strong> you can hold a simple conversation about your everyday life — work, family, shopping, making a doctor’s appointment. At <strong>B1</strong> you can follow a normal conversation at normal speed and explain why you think something.</p>
+<p><strong>A2 level Dutch</strong> means you can manage in everyday life. You can hold a simple conversation about your work, your family or a doctor’s appointment. You can read a short letter and write a short email. You still need some help: the other person speaks clearly and sometimes repeats things.</p>
+
+<div class="info-box info-box-green" id="a2-kort">
+  <p><strong>What can you do at A2?</strong></p>
+  <ul>
+    <li><span><strong>Reading:</strong> short everyday texts, such as adverts, letters and forms.</span></li>
+    <li><span><strong>Listening:</strong> simple conversations about familiar things, when someone speaks clearly.</span></li>
+    <li><span><strong>Writing:</strong> a short letter or email, and filling in a form.</span></li>
+    <li><span><strong>Speaking:</strong> a simple conversation about work, family, shopping and health.</span></li>
+  </ul>
+  <p>Want to know whether you can do that yet? <a href="/en/practice-exam/a2">Take a free A2 practice exam</a>.</p>
+</div>
+
+<p>And the <strong>difference between A1 and A2 Dutch</strong>? At <strong>A1</strong> you understand isolated words and short sentences when someone speaks slowly. At <strong>A2</strong> you can hold a simple conversation about your everyday life — work, family, shopping, making a doctor’s appointment. At <strong>B1</strong> you can follow a normal conversation at normal speed and explain why you think something.</p>
 
 <p>A1, A2, B1 and B2 are levels of the <strong>Common European Framework of Reference (CEFR)</strong>. Below you will find what each level means per skill, and which level you need for your integration.</p>
 
@@ -1750,8 +1782,8 @@ ${foutGoed([nlEx('Beste meneer Jansen, kunt u mij helpen? Ik hoor graag van je.'
   // ───────────────────────────────────────────────────── 7. WANT OF OMDAT
   {
     slug: 'want-of-omdat',
-    title: 'Want of omdat? Kies bijna altijd ‘want’',
-    description: 'Want en omdat betekenen hetzelfde, maar de woordvolgorde erna is anders. Waarom ‘want’ op het inburgeringsexamen bijna altijd de slimmere keuze is.',
+    title: 'Komma voor want of omdat? En welke kies je op het examen',
+    description: 'Voor want en omdat zet je een komma, nooit erna. Na omdat gaat het werkwoord naar het einde. Daarom is ‘want’ op het examen bijna altijd de veiligste keuze.',
     category: 'Uitleg & Taal',
     categoryKey: 'uitleg',
     categoryColor: 'blue',
@@ -1759,14 +1791,14 @@ ${foutGoed([nlEx('Beste meneer Jansen, kunt u mij helpen? Ik hoor graag van je.'
     dateModified: '2026-09-16',
     dateLabel: '16 september 2026',
     breadcrumb: 'Want of omdat',
-    heroTitle: 'Want of omdat? Kies bijna altijd ‘want’',
+    heroTitle: 'Komma voor want of omdat? En welke kies je op het examen',
     heroSubtitle: 'Ze betekenen hetzelfde. Het verschil zit in wat er daarna met het werkwoord gebeurt — en daar gaat het mis.',
     image: '/images/blog/want-of-omdat.jpg',
     imageAlt: 'Cursist oefent Nederlandse zinnen met want en omdat aan een tafel met een schrift',
     readingMinutes: 6,
     faq: [
-      { q: 'Betekenen want en omdat hetzelfde?', a: 'Ja. Allebei geven ze een reden. Het verschil is grammaticaal: na ‘want’ blijft de woordvolgorde gewoon, na ‘omdat’ gaat het werkwoord naar het einde van de zin.' },
       { q: 'Staat er een komma voor want?', a: 'Ja. Voor ‘want’ staat een komma, en voor ‘omdat’ ook. Die komma vergeten is een van de meest gemaakte fouten bij het examen Schrijven.' },
+      { q: 'Betekenen want en omdat hetzelfde?', a: 'Ja. Allebei geven ze een reden. Het verschil is grammaticaal: na ‘want’ blijft de woordvolgorde gewoon, na ‘omdat’ gaat het werkwoord naar het einde van de zin.' },
       { q: 'Mag ik een zin met ‘want’ beginnen?', a: 'Beter niet. Wil je met de reden beginnen, gebruik dan ‘Omdat ...’ en let op de woordvolgorde, of draai de zin om.' },
       { q: 'Wat is een bijzin?', a: 'Een zin die niet alleen kan staan en waarin het werkwoord naar achteren gaat. ‘Omdat ik ziek ben’ is een bijzin. ‘Ik ben ziek’ is een hoofdzin.' },
       { q: 'Is ‘want’ minder goed Nederlands dan ‘omdat’?', a: 'Nee. ‘Want’ is gewoon Nederlands en op A2 en B1 volledig correct. Je wordt niet beoordeeld op moeilijke zinnen, maar op correcte en begrijpelijke zinnen.' },
@@ -1774,6 +1806,8 @@ ${foutGoed([nlEx('Beste meneer Jansen, kunt u mij helpen? Ik hoor graag van je.'
     ],
     articleHtml: `
 <p><strong>Want</strong> en <strong>omdat</strong> betekenen hetzelfde: ze geven allebei een reden. Het verschil zit in de <strong>woordvolgorde</strong>. Na <em>want</em> verandert er niets. Na <em>omdat</em> gaat het werkwoord naar het einde van de zin. Daarom is het advies op het examen simpel: twijfel je, kies dan <em>want</em>. Je zegt precies hetzelfde en je kunt geen woordvolgordefout maken.</p>
+
+<p><strong>En de komma?</strong> Die staat vóór <em>want</em> en vóór <em>omdat</em>, nooit erna: <em>Ik kom niet, want ik ben ziek.</em> Meer daarover lees je <a href="#komma">hieronder</a>.</p>
 
 ${docentNote('Als je twee zinnen wilt verbinden, kies dan ‘want’ in plaats van ‘omdat’. Met ‘want’ maak je twee hoofdzinnen en hoef je niets te veranderen. Bij ‘omdat’ moet je de woordvolgorde aanpassen, en daar gaat het mis.')}
 
@@ -1883,8 +1917,8 @@ ${foutGoed(['Ik kom niet, omdat ik ben ziek.', 'Ik neem de trein, omdat de auto 
     ctaLabel: 'Gratis oefenen',
     translations: {
       en: {
-        heroTitle: 'Want or omdat? Almost always choose ‘want’',
-        description: 'Want and omdat mean the same thing, but the word order after them is different. Why ‘want’ is almost always the smarter choice on the integration exam.',
+        heroTitle: 'Comma before want or omdat? And which one to use on the exam',
+        description: 'A comma goes before want and omdat, never after. After omdat the verb moves to the end. That is why ‘want’ is almost always the safer choice on the exam.',
         category: 'Explained & Language',
         breadcrumb: 'Want or omdat',
         dateLabel: '16 September 2026',
@@ -1892,6 +1926,8 @@ ${foutGoed(['Ik kom niet, omdat ik ben ziek.', 'Ik neem de trein, omdat de auto 
         heroSubtitle: 'They mean the same thing. The difference is what happens to the verb afterwards — and that is where it goes wrong.',
         articleHtml: `
 <p><strong>Want</strong> and <strong>omdat</strong> mean the same thing: both give a reason, like ‘because’. The difference is the <strong>word order</strong>. After <em>want</em> nothing changes. After <em>omdat</em> the verb moves to the end of the sentence. So the advice for the exam is simple: if you are not sure, choose <em>want</em>. You say exactly the same thing and you cannot make a word-order mistake.</p>
+
+<p><strong>And the comma?</strong> It goes before <em>want</em> and before <em>omdat</em>, never after: <em>Ik kom niet, want ik ben ziek.</em> More on that <a href="#komma">below</a>.</p>
 
 ${docentNote('If you want to connect two sentences, choose ‘want’ instead of ‘omdat’. With ‘want’ you make two main clauses and you do not have to change anything. With ‘omdat’ you have to adjust the word order, and that is where it goes wrong.', 'NT2 teacher')}
 
@@ -1991,8 +2027,8 @@ ${foutGoed(['Ik kom niet, omdat ik ben ziek.', 'Ik neem de trein, omdat de auto 
   </table>
 </div>`,
         faq: [
-          { q: 'Do want and omdat mean the same thing?', a: 'Yes. Both give a reason. The difference is grammatical: after ‘want’ the word order stays normal, after ‘omdat’ the verb moves to the end of the clause.' },
           { q: 'Is there a comma before want?', a: 'Yes. A comma goes before ‘want’, and before ‘omdat’ too. Forgetting it is one of the most common mistakes on the Writing exam.' },
+          { q: 'Do want and omdat mean the same thing?', a: 'Yes. Both give a reason. The difference is grammatical: after ‘want’ the word order stays normal, after ‘omdat’ the verb moves to the end of the clause.' },
           { q: 'Can I start a sentence with ‘want’?', a: 'Better not. If you want to start with the reason, use ‘Omdat ...’ and mind the word order, or turn the sentence around.' },
           { q: 'What is a subordinate clause?', a: 'A clause that cannot stand on its own and in which the verb moves to the end. ‘Omdat ik ziek ben’ is a subordinate clause. ‘Ik ben ziek’ is a main clause.' },
           { q: 'Is ‘want’ worse Dutch than ‘omdat’?', a: 'No. ‘Want’ is ordinary Dutch and completely correct at A2 and B1. You are not assessed on difficult sentences, but on correct and understandable ones.' },
