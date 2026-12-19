@@ -1,6 +1,6 @@
 {
   "$comment": "De to-dolijst op /admin/seo, in het Engels (besluit eigenaar, 26-10). De zaterdagrun (/seo-weekly) schrijft dit bestand: nieuwe taken erbij, status bijwerken, nooit een id hergebruiken. Elke taak heeft why, steps en expect. Ambers taken dragen minutes, en hun som per week blijft onder rules.amber_minutes_per_week in config.json.",
-  "updated": "2026-12-05",
+  "updated": "2026-12-19",
   "items": [
     {
       "id": "2026-10-26-manual-actions",
@@ -328,6 +328,42 @@
       ],
       "expect": "If built and indexed, impressions for \"a2 schrijven\" and clicks to /nl/schrijven-a2-gezakt visible in the 28-day window ending around 2027-01-30.",
       "source": "seo-agent/landing-pages.json",
+      "status": "open"
+    },
+    {
+      "id": "2026-12-19-w51-landing-decide",
+      "created": "2026-12-19",
+      "site": "inburgering",
+      "owner": "eigenaar",
+      "kind": "content",
+      "priority": "next",
+      "task": "Decide on the two new landing-page proposals from W51 (and the W49 ones still waiting)",
+      "why": "\"duo inburgering oefenen\" and five close variants have 496 impressions, 0 clicks, positions 34-58 (data/2026-W51/gsc.json current.query). The W49 Schrijven proposal is still undecided.",
+      "steps": [
+        "Open /admin/seo, filter Landing pages.",
+        "Approve or dismiss 2026-W51-duo-examen-oefenen (new URL /nl/duo-examen-oefenen; it conflicts with the keyword map, which gives that query to the level-page FAQ) and 2026-W51-voorbeeldvragen-luisteren (variant of the live page).",
+        "Approve or dismiss the open 2026-W49 rows too. Amber reviews copy before anything is built."
+      ],
+      "expect": "If a page is built and indexed, impressions and clicks for the query group show in the 28-day window ending around 2027-02-12.",
+      "source": "seo-agent/landing-pages.json",
+      "status": "open"
+    },
+    {
+      "id": "2026-12-19-knm-payments-dip",
+      "created": "2026-12-19",
+      "site": "knm",
+      "owner": "eigenaar",
+      "kind": "measurement",
+      "priority": "next",
+      "task": "Look into why knmoefenen.nl payments and Bing traffic fell in the last 28 days",
+      "why": "payment_completed 62 vs 107 events (persons 62 vs 85), signup_completed 991 vs 1,224 (data/2026-W51/posthog.json); Bing knm 576 clicks / 8,071 impressions vs 787 / 11,022 (bing.json). Google data for knmoefenen.nl is unreadable, so the cause is unknown.",
+      "steps": [
+        "Do the open task \"Give the SEO loop access to knmoefenen.nl in Search Console\" so Google numbers exist.",
+        "Compare knmoefenen.nl daily clicks in Search Console and Bing Webmaster for 19 Nov to 16 Dec against the 28 days before.",
+        "Check whether the 3 November noindex on the nine /nl/knm guides here changed how Google treats the pair."
+      ],
+      "expect": "With Google access the next Friday snapshot shows whether Google traffic fell too; a seasonal or one-site cause is visible within one weekly run.",
+      "source": "data/2026-W51/posthog.json, bing.json",
       "status": "open"
     }
   ]

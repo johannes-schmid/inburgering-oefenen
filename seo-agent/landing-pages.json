@@ -1,6 +1,6 @@
 {
   "$comment": "Voorgestelde landingspagina's (richting A, 'probeer direct': de pagina opent met een echte, nagekeken examenopgave en één knop 'Start gratis' naar het platform; geen prijzen). De zaterdagrun (/seo-weekly) zet hier elke week twee à drie varianten bij en werkt de status bij; ze verschijnen als rij op /admin/seo, achter het filter Landing pages. Ids nooit hergebruiken; een idee dat afvalt krijgt status 'dismissed' en blijft staan. Teksten zijn Engels (besluit eigenaar, 26-10): ze zijn voor de eigenaar.",
-  "updated": "2026-12-05",
+  "updated": "2026-12-19",
   "rules": {
     "direction": "A",
     "suggestions_per_week": [
@@ -156,6 +156,52 @@
       ],
       "owner": "amber",
       "note": "No public /nl/ona page exists (only /dashboard/ona), so this is a new URL, deferred to W50 under the one-new-URL-per-week rule. Blocked on Amber checking data/ona."
+    },
+    {
+      "id": "2026-W51-duo-examen-oefenen",
+      "created": "2026-12-19",
+      "week": "2026-W51",
+      "status": "suggested",
+      "kind": "new",
+      "path": "/nl/duo-examen-oefenen",
+      "query": "duo inburgering oefenen",
+      "title": "DUO-examen oefenen: probeer een opgave in dezelfde vorm",
+      "variant": "Hero opens on Lezen A2 exam-1 question 1, answerable, with the plain line that DUO has its own practice exams and this is a separate platform. One button: Start gratis. Below: the four onderdelen at DUO format (counts only from SEO/facts.md), Amber, FAQ. Different question from /herexamen (retake) and /voorbeeldvragen (sample questions): \"where do I practise for the DUO exam?\".",
+      "demand": 496,
+      "evidence": "Six DUO-practice queries, 0 clicks, positions 34-58 in the 28 days to 12-16 (gsc.json current.query): \"duo inburgering oefenen\" 118, \"duo inburgering examen oefenen\" 88, \"duo practice\" 81, \"duo oefenen\" 72, \"oefenen examen duo\" 71, \"duo examens oefenen\" 67.",
+      "competitor": "Not researched this week; competitors-analysis.json not re-read for this row.",
+      "why": "People searching \"duo ... oefenen\" want to practise for the DUO exam and do not yet know a third-party option exists. SEO/keywords.md says the FAQ on the level pages answers \"duo inburgering examen oefenen\", but that FAQ gets no clicks. A page for this specific question is not a practice page.",
+      "checks": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "owner": "amber",
+      "note": "Suggestion only, not built. Conflicts with the keyword map (that query is assigned to the level-page FAQ), so the owner decides. Every claim about DUO must come from SEO/facts.md; no pass norm, no cut-off."
+    },
+    {
+      "id": "2026-W51-voorbeeldvragen-luisteren",
+      "created": "2026-12-19",
+      "week": "2026-W51",
+      "status": "suggested",
+      "kind": "upgrade",
+      "path": "/nl/voorbeeldvragen",
+      "query": "inburgeringsvragen",
+      "title": "Voorbeeldvragen inburgeringsexamen: begin met een luistervraag",
+      "variant": "Same live page, different opening: hero opens on Luisteren A2 taster item lu-1 (audio, answerable, explanation) instead of Lezen lz-4, so the first screen differs by onderdeel. One button: Start gratis. No prices.",
+      "demand": 158,
+      "evidence": "\"inburgeringsvragen\" 70, \"vragen inburgeringsexamen\" 54, \"inburgering examen vragen\" 34 impressions, 0 clicks, positions 61-71 (gsc.json current.query). Only 16 of these impressions land on /nl/voorbeeldvragen (gsc.json current.query_page); the rest go to /nl, /en and the practice pages.",
+      "competitor": "Not researched this week.",
+      "why": "The page is live but barely shown for the question it was built for. A listening-first variant is a different question from W48 (reading-first), so the two openings can be compared after 35 days.",
+      "checks": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "owner": "agent",
+      "note": "Weak evidence: low positions and small counts. Suggestion only; the owner may prefer to wait for the live page to be indexed longer."
     }
   ]
 }

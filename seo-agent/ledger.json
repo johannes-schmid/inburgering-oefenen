@@ -50,7 +50,8 @@
       "metric": "impressions:site",
       "source": "commit b77d3d4",
       "window_end": "2026-12-10",
-      "verdict": null
+      "verdict": "inconclusive",
+      "verdict_note": "Site-breed 15.740 -> 33.482 vertoningen en 176 -> 255 clicks (22-10..18-11 vs 19-11..16-12, gsc.json totals), maar vier wijzigingen van 11-10 (docent, reviews, geen-ai-claims, 308-redirects) tellen in hetzelfde venster en de site herstelde pas op 26-10 van de val van 30-09. Het effect is niet aan deze ene wijziging toe te schrijven."
     },
     {
       "id": "2026-10-11-echte-reviews",
@@ -62,7 +63,8 @@
       "metric": "impressions:site",
       "source": "commit b77d3d4",
       "window_end": "2026-12-10",
-      "verdict": null
+      "verdict": "inconclusive",
+      "verdict_note": "Zelfde bundel van 11-10 als echte-docent: site-breed +113% vertoningen en +45% clicks (gsc.json totals); /nl alleen is niet los te toetsen tegen de andere drie wijzigingen en het herstel na 25-10."
     },
     {
       "id": "2026-10-11-geen-ai-claims",
@@ -74,7 +76,8 @@
       "metric": "impressions:site",
       "source": "commit b77d3d4",
       "window_end": "2026-12-10",
-      "verdict": null
+      "verdict": "inconclusive",
+      "verdict_note": "Zelfde bundel van 11-10: site-breed 15.740 -> 33.482 vertoningen (gsc.json totals). Een compliancewijziging zonder eigen hypothese op vertoningen; niet los toetsbaar."
     },
     {
       "id": "2026-10-11-een-308-oude-urls",
@@ -86,7 +89,8 @@
       "metric": "impressions:/en/civic-integration/*",
       "source": "commit b77d3d4",
       "window_end": "2026-12-10",
-      "verdict": null
+      "verdict": "inconclusive",
+      "verdict_note": "/en/civic-integration/* komt in geen van beide vensters voor in gsc.json (0 vertoningen), dus onder de 50; er is niets te vergelijken."
     },
     {
       "id": "2026-11-03-knm-gidsen-noindex",
@@ -98,7 +102,8 @@
       "metric": "impressions:/nl/knm/* (verwacht 0) + knmoefenen.nl impressions:site",
       "source": "besluit eigenaar 2026-11-03, voorstel weekrun",
       "window_end": "2026-12-15",
-      "verdict": null
+      "verdict": "inconclusive",
+      "verdict_note": "/nl/knm/*: 0 vertoningen in beide vensters op deze site (gsc.json page), het verwachte 0 is gehaald maar er was geen basislijn. knmoefenen.nl in Google is onbekend (permission error, gsc.json sites.knm.error); Bing knm: 8.071 vertoningen/576 clicks vs 11.022/787 (bing.json), -27%, niet aan deze wijziging toe te rekenen zonder Google-cijfers."
     },
     {
       "id": "2026-11-03-stappenplan-wat-is-inburgeren",
@@ -110,7 +115,8 @@
       "metric": "position+impressions:inburgeren|wat is inburgeren|hoe lang mag je doen over inburgeren; clicks:/nl/inburgering/inburgering-stappenplan",
       "source": "seo-agent/briefs/2026-11-03-stappenplan-herschrijving.md; /admin/seo triage 03-11 (score 5/10)",
       "window_end": "2026-12-08",
-      "verdict": null
+      "verdict": "didnt",
+      "verdict_note": "Pagina /nl/inburgering/inburgering-stappenplan: 642 -> 247 vertoningen, 4 -> 3 clicks (gsc.json page). Queries: \"hoe lang mag je doen over inburgeren\" positie 51,9 -> 35,1 (14 -> 19 vertoningen), \"inburgeren\" 54,3 -> 55,4, \"wat is inburgeren\" (11 vertoningen, positie 82) niet meer in het huidige venster. Eén query verbeterde in positie, maar niet genoeg voor clicks of vertoningen."
     },
     {
       "id": "2026-11-03-consolidate-blog-into-guides",
@@ -122,7 +128,8 @@
       "metric": "impressions+clicks on the four guides vs the sum of guide+post before",
       "source": "recommendations.json 2026-10-26-consolidate-blog",
       "window_end": "2026-12-08",
-      "verdict": null
+      "verdict": "worked",
+      "verdict_note": "Vier gidsen plus de oude NL-posts: 1.650 vertoningen/14 clicks (22-10..18-11) -> 3.046/14 (19-11..16-12), gsc.json page. Vertoningen +85%, clicks gelijk. Kanttekeningen: site-breed groeide vertoningen +113%, gidsposities zakten (bijv. taalexamens-a2-b1 25,3 -> 44,3) door bredere long-tail, en /nl/blog/inburgeringsexamen-a2-uitleg krijgt nog 355 vertoningen. Op de letterlijke maat (vertoningen+clicks) werkte het; het effect op clicks is nul."
     },
     {
       "id": "2026-12-11-want-omdat-komma-title",
