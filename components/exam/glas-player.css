@@ -247,8 +247,9 @@
     width: 56px; height: 56px; position: relative; flex: none; display: flex; align-items: center; justify-content: center;
     font-family: var(--font-headline); font-weight: 800; font-size: 18px; color: var(--navy); font-variant-numeric: tabular-nums;
   }
-  .g-xcd > svg { position: absolute; inset: 0; transform: rotate(-90deg); }
-  .g-xcd > svg circle:last-child { transition: stroke-dashoffset 1s linear; }
+  /* Alleen de ring van het aftellen; een lucide-icoon in hetzelfde vak (spelen, afgelopen) blijft rechtop. */
+  .g-xcd > .g-xcd-ring { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .g-xcd > .g-xcd-ring circle:last-child { transition: stroke-dashoffset 1s linear; }
   .g-xlockline { display: flex; gap: 10px; align-items: center; font-size: 13.5px; color: var(--ink-2); margin-top: 12px; flex-wrap: wrap; }
   .g-xlockline .g-xbdg { flex: none; }
   .g-xaud-msg { font-size: 13.5px; font-weight: 600; color: var(--ink); margin: 0; }
@@ -855,7 +856,7 @@
 @media (prefers-reduced-motion: reduce) {
   .g-xbar-x, .g-xseg > b, .g-xtimer, .g-xap, .g-xab, .g-xread, .g-xrecbig, .g-xpick, .g-xmode label, .g-xpart,
   .g-xtextarea, .g-xinput, .g-xprog > i, .g-xrv-cr, .g-xrv-cr-body, .g-xrv-pp > i, .g-xrv-tot, .g-xrv-tot > *,
-  .g-xrv-status, .g-xmark-note, .g-xcd > svg circle:last-child, .g-xlv > i, .g-xover button, .g-xbar-tool, .g-xwarn { transition-duration: 0ms !important; }
+  .g-xrv-status, .g-xmark-note, .g-xcd > .g-xcd-ring circle:last-child, .g-xlv > i, .g-xover button, .g-xbar-tool, .g-xwarn { transition-duration: 0ms !important; }
   .g-xover button:active, .g-xover button:hover, .g-xbar-tool:active { transform: none !important; }
   .g-xbar-x:active, .g-xap:active, .g-xab:active, .g-xread:active, .g-xrecbig:active, .g-xpick:active,
   .g-xmode label:active, .g-xpart:active { transform: none; }

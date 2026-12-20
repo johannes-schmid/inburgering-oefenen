@@ -255,7 +255,7 @@ export function Countdown({ left, total }: { left: number; total: number }) {
   const frac = total > 0 ? Math.max(0, left) / total : 0;
   return (
     <span className="g-xcd" role="timer" aria-label={`Start over ${left} seconden`}>
-      <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden>
+      <svg className="g-xcd-ring" width="56" height="56" viewBox="0 0 56 56" aria-hidden>
         <circle cx="28" cy="28" r="25" fill="none" stroke="rgba(0,43,109,.12)" strokeWidth="4" />
         <circle
           cx="28" cy="28" r="25" fill="none" stroke="#002b6d" strokeWidth="4" strokeLinecap="round"
