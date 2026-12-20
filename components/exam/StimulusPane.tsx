@@ -29,12 +29,15 @@ import type { StimulusItem } from '@/lib/exam-content';
 function StimulusPane({
   stimulus,
   examenAudio,
+  heard = false,
   sectionName,
   listen,
   textHref,
 }: {
   stimulus: StimulusItem;
   examenAudio?: { readSeconds: number };
+  /** Examenstand: de kandidaat kwam terug naar deze vraag; het fragment is al gehoord. */
+  heard?: boolean;
   /** De tekstsoort. "Brief of e-mail" krijgt een kader, zoals DUO een brief of mail toont. */
   sectionName?: string;
   /** A2 Luisteren: situatie → leestijd → fragment, zie `ListenSequence`. */
@@ -69,7 +72,7 @@ function StimulusPane({
               onFragmentEnd={listen.onFragmentEnd}
             />
           ) : (
-            <AudioPlayer src={s.audio_url} label="Fragment" examenAudio={examenAudio} />
+            <AudioPlayer src={s.audio_url} label="Fragment" examenAudio={examenAudio} heard={heard} />
           )}
           {s.image_url && <StimulusImage src={s.image_url} alt={s.image_alt} />}
         </>
@@ -117,6 +120,7 @@ export default memo(
   (prev, next) =>
     prev.stimulus.id === next.stimulus.id &&
     prev.examenAudio?.readSeconds === next.examenAudio?.readSeconds &&
+    Boolean(prev.heard) === Boolean(next.heard) &&
     prev.sectionName === next.sectionName &&
     Boolean(prev.listen) === Boolean(next.listen) &&
     prev.textHref === next.textHref

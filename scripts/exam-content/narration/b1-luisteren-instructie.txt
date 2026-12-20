@@ -12,9 +12,11 @@ Let op: je hoort elk fragment één keer. Je kunt niet pauzeren, niet terugspoel
 
 Bij elke vraag staan drie antwoorden. Klik het goede antwoord aan.
 
-Je mag je antwoord veranderen zolang je bij de vraag bent. Alleen het laatste antwoord telt.
+Je mag je antwoord veranderen tot je het examen inlevert. Alleen het laatste antwoord telt.
 
-Klik op Volgende om naar de volgende vraag te gaan. Teruggaan naar een vraag die je gehad hebt, kan niet.
+Klik op Volgende om naar de volgende vraag te gaan. Met Vorige ga je terug naar een vraag, bijvoorbeeld als je er een hebt overgeslagen. Het fragment speelt dan niet opnieuw.
+
+Wil je een vraag later nog bekijken? Markeer hem dan met de vlag rechtsboven. Onder Overzicht zie je welke vragen je gemaakt en gemarkeerd hebt. Daar kun je ook naar een vraag gaan.
 
 Je hebt negentig minuten voor het hele examen. De tijd begint zodra je op Start het examen klikt.
 

@@ -52,6 +52,11 @@ type Phase = 'intro' | 'instructie' | 'part' | 'tekstintro' | 'exam' | 'grading'
  * DUO's eigen instructie: "U krijgt eerst 25 seconden de tijd om de opgave goed door te lezen.
  * Daarna start de tekst vanzelf" en "U kunt de tekst maar één keer beluisteren."
  *
+ * En over de navigatie (DUO-instructie B1 Luisteren, aangeleverd door de eigenaar 20-12): je
+ * kunt altijd teruggaan naar een opdracht en je antwoord veranderen, maar de tekst niet opnieuw
+ * beluisteren; markeren kan met een knop rechtsboven, en 'Overzicht' toont wat gemaakt en
+ * gemarkeerd is. Vandaar `heard` in plaats van een examen dat alleen vooruit loopt.
+ *
  * **Bewust alleen B1.** A2 Luisteren heeft veertig gepubliceerde examens en klanten die er nu in
  * zitten; die halverwege strenger maken verandert stil hun examen. Wil de eigenaar het daar ook,
  * dan is dit de ene plek: haal `level === 'b1'` weg.
@@ -336,6 +341,13 @@ export default function ExamShell({ content, canSeeExplanations, guest = null }:
   const [readFor, setReadFor] = useState<number | null>(null);
   /** Gemarkeerde stappen (0-based), zoals het vlaggetje bij DUO: "hier kom ik nog op terug". */
   const [flags, setFlags] = useState<Record<number, true>>({});
+  /**
+   * Streng luisteren: de vragen waar de kandidaat al geweest is. Terug mag (zoals bij DUO), maar
+   * het fragment van zo'n vraag speelt niet opnieuw — `StimulusPane` remount per vraag, dus zonder
+   * dit zou "Vorige" een tweede luisterbeurt geven. Een vraag telt als gehoord zodra je hem verlaat,
+   * ook als je doorklikte tijdens de leestijd: zo werkt één luisterbeurt op het echte examen ook.
+   */
+  const [heard, setHeard] = useState<Record<number, true>>({});
   /** Het overzichtsscherm: alle nummers, wat beantwoord en gemarkeerd is, en inleveren. */
   const [overview, setOverview] = useState(false);
   /** De kwartierwaarschuwing is weggeklikt ("Sluit"); hij komt daarna niet terug. */
@@ -623,6 +635,10 @@ export default function ExamShell({ content, canSeeExplanations, guest = null }:
           if (start >= totalItems - 1 || st?.kind !== 'mcq' || !picks[st.question.id]) break;
           start++;
         }
+        // Alles vóór de hervatte vraag is gehoord: terug mag, opnieuw luisteren niet.
+        const gehoord: Record<number, true> = {};
+        for (const st of steps.slice(0, start)) if (st.kind === 'mcq') gehoord[st.question.id] = true;
+        setHeard(gehoord);
       }
       setSaved(null);
     }
@@ -704,8 +720,11 @@ export default function ExamShell({ content, canSeeExplanations, guest = null }:
       track('exam_guest_wall', { skill: exam.skill, exam_number: exam.number, answered: Object.keys(chosen).length });
       return;
     }
+    const here = steps[idx];
+    if (strengLuisteren && here?.kind === 'mcq') setHeard(h => (h[here.question.id] ? h : { ...h, [here.question.id]: true }));
     setIdx(next);
-    setPhase(phaseFor(next));
+    // Terug naar een gehoorde vraag gaat meteen naar de vraag, niet opnieuw langs de introductie.
+    setPhase(strengLuisteren && next < idx ? 'exam' : phaseFor(next));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -1039,7 +1058,7 @@ export default function ExamShell({ content, canSeeExplanations, guest = null }:
    */
   const lineair = b1Spreken && feedbackMode === 'exam';
   /** Bij streng luisteren mag je vooruit springen, niet terug: terug speelt het fragment opnieuw. */
-  const canJumpTo = (n: number) => !lineair && (!strengLuisteren || n > idx);
+  const canJumpTo = () => !lineair;
 
   /** The glass bar above every in-sitting screen: close, segmented progress, tools, the clock. */
   const bar = (
@@ -1216,6 +1235,7 @@ export default function ExamShell({ content, canSeeExplanations, guest = null }:
                     : step.stimulus!.id}
                   stimulus={step.stimulus!}
                   examenAudio={strengLuisteren ? { readSeconds: LUISTEREN_LEESTIJD_SECONDEN } : undefined}
+                  heard={strengLuisteren && Boolean(heard[step.question.id])}
                   sectionName={step.stimulus!.section_id ? sectionNames[step.stimulus!.section_id] : undefined}
                   textHref={b1Lezen && step.stimulus!.kind === 'text'
                     ? `/nl/tekstboekje/${exam.level}/${exam.number}#tekst-${stimuli.filter(x => x.kind === 'text').findIndex(x => x.id === step.stimulus!.id) + 1}`
@@ -1325,12 +1345,10 @@ export default function ExamShell({ content, canSeeExplanations, guest = null }:
             in reach under several screens of feedback). In Examenmodus the candidate gets nothing
             until submit, which is what makes that sitting's score comparable to a real exam. */}
         <div className="g-xfoot g-glass exam-nav">
-          {/* Bij streng luisteren is er geen weg terug, en dat is geen strengheid om de
-              strengheid: `StimulusPane` remount per vraag, dus "Vorige" zou het fragment
-              opnieuw starten en de kandidaat een tweede luisterbeurt geven — precies wat de
-              instructie zegt dat er niet is. DUO's luisterexamen loopt om dezelfde reden
-              alleen vooruit. */}
-          {!strengLuisteren && !lineair && (
+          {/* Ook bij streng luisteren mag je terug, zoals bij DUO — een overgeslagen vraag moet
+              je nog kunnen beantwoorden (klantverzoek, 20-12). Het fragment van die vraag speelt
+              dan niet opnieuw: zie `heard`. */}
+          {!lineair && (
             <button
               type="button"
               onClick={() => goTo(idx - 1)}
@@ -1377,7 +1395,7 @@ export default function ExamShell({ content, canSeeExplanations, guest = null }:
           <OverviewDialog
             items={steps.map((st, i) => ({ n: i + 1, done: isDone(st), flagged: Boolean(flags[i]), current: i === idx }))}
             noun={isOpenSkill ? 'opdrachten' : 'vragen'}
-            canJump={n => canJumpTo(n - 1)}
+            canJump={() => canJumpTo()}
             onJump={n => { setOverview(false); goTo(n - 1); }}
             onStay={() => setOverview(false)}
             onSubmit={() => { setOverview(false); setConfirmSubmit(true); }}
@@ -2094,8 +2112,9 @@ function LuisterInstructie({ onStart }: { onStart: () => void }) {
     'Je krijgt eerst 25 seconden om de vraag en de antwoorden te lezen. Daarna start het fragment vanzelf.',
     'Je hoort elk fragment één keer. Je kunt niet pauzeren, terugspoelen of opnieuw luisteren.',
     'Bij elke vraag staan drie antwoorden. Klik het goede antwoord aan.',
-    'Je mag je antwoord veranderen zolang je bij de vraag bent. Het laatste antwoord telt.',
-    'Klik op ‘Volgende’ om naar de volgende vraag te gaan. Terug naar een vraag die je gehad hebt kan niet.',
+    'Je mag je antwoord veranderen tot je het examen inlevert. Het laatste antwoord telt.',
+    'Klik op ‘Volgende’ om naar de volgende vraag te gaan. Met ‘Vorige’ ga je terug naar een vraag, bijvoorbeeld als je er een hebt overgeslagen. Het fragment speelt dan niet opnieuw.',
+    'Wil je een vraag later nog bekijken? Markeer hem met de vlag rechtsboven. Onder ‘Overzicht’ zie je welke vragen je gemaakt en gemarkeerd hebt, en daar kun je ook naar een vraag gaan.',
     'Je hebt 90 minuten voor het hele examen. De tijd begint zodra je op ‘Start het examen’ klikt.',
   ];
 
@@ -2359,14 +2378,14 @@ function ExamIntroScreen({
         {(exam.level === 'a2' || (exam.level === 'b1' && !strengLuisteren)) && !empty ? (
           <ExamWelcome content={content} totalItems={totalItems} />
         ) : (
-          /* Bij streng luisteren gaat "heen en terug" niet op — daar loopt het examen alleen
-             vooruit. Eén zin die niet klopt over hoe de navigatie werkt kost de kandidaat een
-             vraag voordat hij doorheeft dat het anders is. */
+          /* Bij streng luisteren mag je terug, maar een fragment speelt maar één keer. Eén zin
+             die niet klopt over hoe de navigatie werkt kost de kandidaat een vraag voordat hij
+             doorheeft dat het anders is. */
           <p>
             {strengLuisteren ? (
               <>
-                De klok loopt zodra je begint. Je hoort elk fragment één keer en gaat steeds
-                vooruit; teruggaan naar een vraag kan niet. Op het volgende scherm staat de
+                De klok loopt zodra je begint. Je hoort elk fragment één keer. Je kunt teruggaan
+                naar een vraag, maar het fragment speelt dan niet opnieuw. Op het volgende scherm staat de
                 volledige uitleg. Alle opgaven zijn gemaakt en nagekeken door een NT2-docent.
               </>
             ) : exam.skill === 'knm' ? (

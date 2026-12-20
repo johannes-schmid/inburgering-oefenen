@@ -33,12 +33,18 @@ export default function AudioPlayer({
   label,
   compact = false,
   examenAudio,
+  heard = false,
   autoPlay = false,
 }: {
   src: string;
   label?: string;
   compact?: boolean;
   examenAudio?: { readSeconds: number };
+  /**
+   * Examenstand: dit fragment is al gehoord (de kandidaat ging terug naar de vraag). Geen
+   * leestijd en geen autostart — de speler staat meteen op "afgelopen".
+   */
+  heard?: boolean;
   /**
    * Vrije stand: start zodra het onderdeel in beeld komt (Spreken A2 — DUO leest elke opdracht
    * voor). Weigert de browser dat, dan blijft gewoon de afspeelknop staan.
@@ -51,8 +57,8 @@ export default function AudioPlayer({
   const [duration, setDuration] = useState(0);
 
   // `null` = niet aan het aftellen. In de vrije stand blijft dit altijd null.
-  const [countdown, setCountdown] = useState<number | null>(examenAudio?.readSeconds ?? null);
-  const [spent, setSpent] = useState(false);
+  const [countdown, setCountdown] = useState<number | null>(heard ? null : examenAudio?.readSeconds ?? null);
+  const [spent, setSpent] = useState(Boolean(examenAudio && heard));
   /** De autostart is door de browser geweigerd; toon één startknop. Zie de `catch` hieronder. */
   const [geblokkeerd, setGeblokkeerd] = useState(false);
 
@@ -61,7 +67,7 @@ export default function AudioPlayer({
   // Let op: de dependency is het gétal, niet het object. Een ouder die `{ readSeconds: 25 }`
   // inline meegeeft maakt elke render een nieuw object, en dan zou het aftellen eindeloos
   // opnieuw beginnen.
-  const readSeconds = examenAudio?.readSeconds ?? null;
+  const readSeconds = examenAudio && !heard ? examenAudio.readSeconds : null;
   useEffect(() => {
     if (readSeconds === null) return;
     setCountdown(readSeconds);
@@ -157,7 +163,7 @@ export default function AudioPlayer({
                   : countdown !== null
                     ? `Lees de vraag · start over ${countdown} sec`
                     : spent
-                      ? 'Fragment afgelopen.'
+                      ? heard ? 'Dit fragment heb je al gehoord.' : 'Fragment afgelopen.'
                       : 'Het fragment speelt.'}
               </span>
               <span>{countdown !== null || spent ? fmt(duration) : `${fmt(current)} / ${fmt(duration)}`}</span>
