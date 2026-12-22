@@ -6228,3 +6228,9 @@ Lokaal inloggen als admin: de wachtwoord-hook blokkeert `tests/helpers/session.m
 **Outcome:** SUCCESS
 **What worked / went wrong:** `.g-xcd > svg` was bedoeld voor de ring, maar ving ook de lucide-iconen die in hetzelfde vak staan: het vinkje van "afgelopen / al gehoord" werd een ">" en de speaker van "speelt" lag op zijn kant. Bestond al sinds de examenstand, viel pas op toen "al gehoord" vaker in beeld kwam.
 **Lesson:** Een stijlregel op een elementtype (`> svg`) in een vak dat meerdere inhouden toont, raakt ze allemaal. Geef het ene element waarvoor de regel bedoeld is een eigen klasse.
+
+## 2026-12-22 — Abonnement opzeggen vanuit /admin/users
+**Changed:** `lib/billing/cancel.ts` (uit `/api/cancel-subscription` getild, nu gedeeld), `app/api/admin/cancel-subscription/route.ts` (GET leest live uit Mollie, POST zegt op, beide `requireAdmin()`), `SubscriptionPanel.tsx` in de gebruikerslade, `fetchLiveSubscriptions()` in `lib/subscriptions.ts`, `tests-unit/cancel-subscription.test.ts`.
+**Outcome:** SUCCESS (lokaal: 919 unit tests, tsc, eslint, `next build`, en met Playwright een echt Mollie-testabonnement opgezegd; anoniem 401, klant 403)
+**What worked / went wrong:** Een klant opzeggen vanaf deze machine kan niet: `.env.local` wijst naar de productiedatabase maar heeft een Mollie-`test_`-sleutel; de live sleutel staat alleen op Vercel. `listLiveSubscriptions()` geeft bij een Mollie-storing `[]`, waardoor opzeggen "geen actief abonnement" meldde terwijl er wel een liep; opzeggen gebruikt nu de variant die gooit en meldt 503. Maandelijkse incasso's krijgen geen rij in `payments`, dus "1 betaling" in de lade zegt niets over verlengingen.
+**Lesson:** Een leesfunctie die bij een storing leeg teruggeeft is goed voor een pagina en fout voor een handeling. Vraag vóór een handeling met geld de bron, en laat "onbereikbaar" een eigen antwoord zijn.

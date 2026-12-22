@@ -475,6 +475,7 @@ a session, append to it at the end.
 | `admin/generate-lesson-word-audio` | the leerlaag word card's Dutch word + example sentence; **has `requireAdmin()`** |
 | `mollie-checkout` / `mollie-webhook` / `payment-status` / `checkout-modules` | payment + entitlement |
 | `cancel-subscription` / `reconcile-payments` | cancels live subscriptions; sets `modules_until` |
+| `admin/cancel-subscription` | opzeggen namens een klant vanuit `/admin/users`: GET leest live uit Mollie, POST zegt op; `requireAdmin()`, logica gedeeld met `cancel-subscription` in `lib/billing/cancel.ts` |
 | `submit-results` / `claim-submissions` | anon results mail + campaign queue; links them to an account |
 | `send-campaign-emails` | Vercel Cron, daily 17:00 UTC (18:00 NL in winter) — the KNM users practise in the evening, see LEARNINGS 2026-10-27 |
 | `tijdlijn-email` | recomputes the plan server-side and queues the reminder |

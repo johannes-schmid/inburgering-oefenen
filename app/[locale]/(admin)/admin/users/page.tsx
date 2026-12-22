@@ -40,6 +40,8 @@ export type UserRow = {
   modules_until: string | null;
   /** Modules die ooit gekocht zijn maar waarvan de toegang verlopen is. */
   lapsed_modules: string[];
+  /** Heeft een Mollie-klantnummer, dus er kan een abonnement lopen. */
+  has_customer: boolean;
   payments_count: number;
   payments_total_cents: number;
   last_payment: { amount_cents: number; created_at: string } | null;
@@ -209,6 +211,7 @@ export default async function UsersPage() {
             }),
         modules_until: until,
         lapsed_modules: !legacy && modulesExpired(meta) ? bought.map(moduleLabel) : [],
+        has_customer: typeof meta.mollie_customer_id === 'string',
         payments_count: userPayments.length,
         payments_total_cents: userPayments.reduce((s, p) => s + p.amount_cents, 0),
         last_payment: userPayments[0]

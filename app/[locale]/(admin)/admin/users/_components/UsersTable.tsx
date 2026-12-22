@@ -23,6 +23,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Check, SearchIcon, XIcon, FunnelIcon } from 'lucide-react';
+import SubscriptionPanel from './SubscriptionPanel';
 import type { UserRow, Access } from '../page';
 
 /**
@@ -149,7 +150,9 @@ type Props = { users: UserRow[] };
 export default function UsersTable({ users }: Props) {
   const [searchQuery, setSearchQuery] = useState('');
   const [filters, setFilters] = useState<Filter[]>([]);
-  const [selected, setSelected] = useState<UserRow | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  // Opgezocht in `users`, zodat de lade na `router.refresh()` de nieuwe stand toont.
+  const selected = useMemo(() => users.find(u => u.id === selectedId) ?? null, [users, selectedId]);
 
   const counts = useMemo(() => {
     const c: Record<Filter, number> = { free: 0, modules: 0, legacy: 0, paid_ever: 0 };
@@ -311,7 +314,7 @@ export default function UsersTable({ users }: Props) {
         recordCount={filteredData.length || 0}
         tableLayout={{ columnsResizable: true, columnsVisibility: true }}
         tableClassNames={{ edgeCell: 'px-4' }}
-        onRowClick={(row) => setSelected(row as UserRow)}
+        onRowClick={(row) => setSelectedId((row as UserRow).id)}
       >
         <Frame className="w-full" stacked dense>
           <FrameHeader className="flex w-full flex-row flex-wrap items-center justify-between gap-3">
@@ -392,7 +395,7 @@ export default function UsersTable({ users }: Props) {
             <div className="mt-1.5">{selected && <PackageChips u={selected} size="default" />}</div>
           </div>
           <button
-            onClick={() => setSelected(null)}
+            onClick={() => setSelectedId(null)}
             className="text-on-surface-variant hover:text-on-surface transition-colors p-1 rounded-lg hover:bg-surface-container active:scale-95"
             aria-label="Sluiten"
           >
@@ -448,6 +451,12 @@ export default function UsersTable({ users }: Props) {
                   <p className="text-sm text-on-surface-variant">Nog niets betaald.</p>
                 )}
               </PanelField>
+
+              {selected.has_customer && (
+                <PanelField label="Abonnement">
+                  <SubscriptionPanel key={selected.id} userId={selected.id} email={selected.email} />
+                </PanelField>
+              )}
 
               <PanelField label="Gratis nakijktegoed">
                 <div className="rounded-xl p-3 bg-surface-container-low space-y-2">

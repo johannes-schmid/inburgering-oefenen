@@ -46,25 +46,33 @@ function toCents(value: string): number {
  * round: it fails to *offer* an action rather than falsely reporting the subscription as gone.
  */
 export async function listLiveSubscriptions(customerId: string): Promise<SubscriptionSummary[]> {
-  const mollie = client();
-  if (!mollie) return [];
   try {
-    const page = await mollie.customerSubscriptions.page({ customerId, limit: 50 });
-    return page
-      .filter(s => LIVE_STATUSES.includes(s.status))
-      .map(s => ({
-        id: s.id,
-        status: s.status,
-        amountCents: toCents(s.amount.value),
-        interval: s.interval,
-        nextPaymentDate: s.nextPaymentDate,
-        description: s.description,
-        discountCode: readDiscountCode(s.metadata),
-      }));
+    return await fetchLiveSubscriptions(customerId);
   } catch (err) {
     console.error('[subscriptions] list failed', customerId, err instanceof Error ? err.message : err);
     return [];
   }
+}
+
+/**
+ * Hetzelfde, maar gooit als Mollie niet antwoordt. Voor opzeggen: daar mag "onbereikbaar" nooit
+ * lezen als "er loopt niets".
+ */
+export async function fetchLiveSubscriptions(customerId: string): Promise<SubscriptionSummary[]> {
+  const mollie = client();
+  if (!mollie) throw new Error('MOLLIE_API_KEY ontbreekt');
+  const page = await mollie.customerSubscriptions.page({ customerId, limit: 50 });
+  return page
+    .filter(s => LIVE_STATUSES.includes(s.status))
+    .map(s => ({
+      id: s.id,
+      status: s.status,
+      amountCents: toCents(s.amount.value),
+      interval: s.interval,
+      nextPaymentDate: s.nextPaymentDate,
+      description: s.description,
+      discountCode: readDiscountCode(s.metadata),
+    }));
 }
 
 function readDiscountCode(metadata: unknown): string | null {
