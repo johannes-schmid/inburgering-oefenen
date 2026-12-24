@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent, type Ref } from 'react';
 import { useRouter } from 'next/navigation';
+import { Link } from '@/i18n/navigation';
 import { ArrowRight, BadgePercent, Check, ListChecks, Loader2, Lock, Minus, Plus, Sparkles, TriangleAlert, X } from 'lucide-react';
 import CategoryMark from '@/components/horizon/CategoryMark';
 import ExamMark, { type Track } from '@/components/horizon/ExamMark';
@@ -65,6 +66,7 @@ type Quote = {
   monthlyNowCents: number;
   periodEnd: string;
   cancelsSubscription: boolean;
+  debitRunning: boolean;
 };
 
 const MONTHS = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
@@ -461,6 +463,10 @@ function CheckoutPicker({
             <Lock aria-hidden />
             Betalen gaat via iDEAL of creditcard. Je kunt maandelijks opzeggen.
           </p>
+          <p className="g-mp-terms">
+            Door te betalen start je een maandabonnement en ga je akkoord met onze{' '}
+            <Link href="/gebruiksvoorwaarden" target="_blank">gebruiksvoorwaarden</Link>.
+          </p>
           {error && (
             <p className="g-mp-error" role="alert">
               <TriangleAlert aria-hidden />
@@ -574,6 +580,8 @@ function ChangePicker({
       if (!res.ok) {
         throw new Error(json.code === 'charge_failed'
           ? 'De afschrijving is geweigerd. Er is niets veranderd. Probeer het later opnieuw of neem contact met ons op.'
+          : json.code === 'cancel_failed'
+          ? 'Opzeggen is niet gelukt. Probeer het later opnieuw of neem contact met ons op.'
           : 'Je wijziging is niet gelukt. Er is niets veranderd.');
       }
       if (json.mode === 'checkout' && json.checkoutUrl) {
@@ -598,10 +606,13 @@ function ChangePicker({
   const added = add.map(byslug).filter((m): m is PickerModule => m !== undefined);
   const removed = remove.map(byslug).filter((m): m is PickerModule => m !== undefined);
   const end = day(subscription.periodEnd);
+  /* Zeg je alles op terwijl er al een afschrijving loopt, dan telt die maand nog mee;
+     de server rekent de einddatum uit. */
+  const stopEnd = quote?.cancelsSubscription ? day(quote.periodEnd) : end;
   const ready = changed && quote !== null && !loading;
 
   function tileState(mod: PickerModule, on: boolean): { text: string; tone?: 'stop' } {
-    if (mod.renews) return on ? { text: 'Verlengt elke maand' } : { text: `Stopt, open tot ${end}`, tone: 'stop' };
+    if (mod.renews) return on ? { text: 'Verlengt elke maand' } : { text: `Stopt, open tot ${stopEnd}`, tone: 'stop' };
     if (mod.until) return on ? { text: 'Verlengt weer' } : { text: `Open tot ${day(mod.until)}` };
     return { text: '' };
   }
@@ -685,7 +696,7 @@ function ChangePicker({
               {removed.map(m => (
                 <li key={m.slug}>
                   <span className="g-mp-delta"><Minus aria-hidden />{moduleName(m)}</span>
-                  <span>open tot {end}</span>
+                  <span>open tot {stopEnd}</span>
                 </li>
               ))}
             </ul>
@@ -705,7 +716,7 @@ function ChangePicker({
                 <dd>{quote ? euro(quote.chargeNowCents) : '—'}</dd>
               </div>
               <div>
-                <dt>Vanaf {end}</dt>
+                <dt>Vanaf {stopEnd}</dt>
                 <dd>{quote ? (quote.cancelsSubscription ? 'niets meer' : <>{euro(quote.monthlyAfterCents)} <small>p/m</small></>) : '—'}</dd>
               </div>
               {quote?.waived && <p className="g-mp-bar-nudge">De paar dagen tot {end} krijg je erbij.</p>}
@@ -779,7 +790,7 @@ function ChangePicker({
               {removed.length > 0 && (
                 <div>
                   <dt>Opgezegd</dt>
-                  <dd>{removed.map(moduleName).join(', ')}, open tot en met {end}</dd>
+                  <dd>{removed.map(moduleName).join(', ')}, open tot {stopEnd}</dd>
                 </div>
               )}
               <div>
@@ -787,7 +798,7 @@ function ChangePicker({
                 <dd className="g-cf-num">{euro(quote.chargeNowCents)}</dd>
               </div>
               <div>
-                <dt>Vanaf {end} per maand</dt>
+                <dt>Vanaf {stopEnd} per maand</dt>
                 <dd className="g-cf-num">{quote.cancelsSubscription ? 'niets meer' : euro(quote.monthlyAfterCents)}</dd>
               </div>
             </dl>
@@ -799,7 +810,9 @@ function ChangePicker({
                 ? <>We schrijven nu {euro(quote.chargeNowCents)} af op dezelfde manier als je maandbedrag. Kan dat niet, dan betaal je het via iDEAL. </>
                 : <>Je betaalt nu niets. </>}
               {quote.cancelsSubscription
-                ? <>Na {end} schrijven we niets meer af.</>
+                ? quote.debitRunning
+                  ? <>Er loopt al een afschrijving voor de volgende maand. Die gaat nog door. Na {stopEnd} schrijven we niets meer af.</>
+                  : <>Na {stopEnd} schrijven we niets meer af.</>
                 : <>Vanaf {end} wordt elke maand {euro(quote.monthlyAfterCents)} afgeschreven, totdat je opzegt.</>}
             </p>
 

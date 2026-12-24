@@ -844,6 +844,14 @@ a.g-xr-locked:hover { background: #f6f8fc; }
 .g-mp-trust { display: flex; align-items: center; gap: 6px; font-size: 12px; color: rgba(255, 255, 255, 0.72); margin: 0; }
 .g-mp-trust > svg { width: 13px; height: 13px; flex: none; }
 .g-mp-bar[data-empty="true"] .g-mp-trust { color: var(--ink-2); }
+/* Akkoord met de voorwaarden: op elk formaat direct onder de betaalknop, dus niet in `.g-mp-small`. */
+.g-mp-terms { margin: 0; max-width: 44ch; font-size: 12px; line-height: 1.5; color: rgba(255, 255, 255, 0.78); }
+.g-mp-terms a { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.g-mp-terms a:hover { text-decoration-thickness: 2px; }
+.g-mp-terms a:active { opacity: 0.75; }
+.g-mp-terms a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
+.g-mp-bar[data-empty="true"] .g-mp-terms { color: var(--ink-2); }
+.g-mp-bar[data-empty="true"] .g-mp-terms a { color: var(--ink); }
 @media (max-width: 560px) {
   .g-mp-bar { padding: 14px 16px; gap: 10px; }
   .g-mp-bar-total { font-size: 26px; }

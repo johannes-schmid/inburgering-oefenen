@@ -64,6 +64,34 @@ wanneer een module van de incasso viel (contraction).
 3. **Geen geldig mandaat, of Mollie weigert de incasso** → checkout (`sequenceType: first`). Er gaat
    pas iets open bij `paid`, en die betaling levert een nieuw mandaat voor het abonnement.
 
+## De eerste verlenging valt een dag ná de betaalde maand (24-12)
+
+Betaald op 23 november → eerste incasso op **24 december**, en daarna elke 24e (`firstRenewalDate()`).
+Mollie maakt de afschrijving al vroeg op de incassodatum aan (testmodus: 00:16 UTC; niet gedocumenteerd),
+dus op de laatste betaalde dag opzeggen was altijd te laat. De eerste periode duurt een dag langer en
+die dag is van de klant: toegang en deelbedrag volgen gewoon `nextPaymentDate`.
+
+- **Alleen nieuwe abonnementen.** Bestaande houden hun datum: Mollie documenteert niet wat een
+  gewijzigde `startDate` met `nextPaymentDate` doet.
+- **Hervatten schuift niet op**: dat begint op de einddatum die de klant al had.
+
+## Opzeggen terwijl er al een afschrijving loopt (24-12)
+
+Een SEPA-incasso staat dagen op `pending`, en een abonnement opzeggen raakt hem niet. Besluit eigenaar:
+**die afschrijving telt nog mee. De klant betaalt die maand en houdt er toegang voor; er is geen
+automatische terugbetaling.** (Eerder die dag was tegenhouden en automatisch terugbetalen gebouwd; dat is
+nooit live gegaan en weer verwijderd toen de verlengdatum een dag opschoof.) Zie `lib/billing/running-debit.ts`.
+
+- **Het staat er vóór de klik en in de mail.** "Er wordt niets meer afgeschreven" mag alleen als er
+  niets loopt; antwoordt Mollie niet, dan zegt de mail wat er gebeurt áls er nog iets liep.
+- **Wie betaalt, houdt toegang.** Mollie schuift `nextPaymentDate` op zodra het de afschrijving
+  aanmaakt, dus die datum omvat de lopende maand al (`accessAfterCancel()`).
+- **Een verlenging op een opgezegd abonnement raakt de metadata niet.** `grantRenewal` wist de
+  einddatum en opende de module dan zonder einde.
+- Het laatste onderdeel uitzetten in de kiezer loopt via dezelfde `cancelForUser()`.
+- Bestaande abonnementen verlengen nog op hun laatste betaalde dag; daar kan een klacht hierover
+  terugkomen. Terugbetalen gaat dan met de hand, in Mollie.
+
 ## Vier dingen die stil fout gingen
 
 - **Het abonnement nam het bedrag van de laatste betaling over.** Wie één module had en er één

@@ -27,7 +27,7 @@ export async function POST() {
 
   switch (result.status) {
     case 'cancelled':
-      return NextResponse.json({ cancelled: result.cancelled, accessUntil: result.accessUntil });
+      return NextResponse.json({ cancelled: result.cancelled, accessUntil: result.accessUntil, debit: result.debit });
     case 'partial':
       return NextResponse.json(
         {

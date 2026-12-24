@@ -8,6 +8,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/admin/guard';
 import { cancelDeps, cancelForUser, mollieCustomerId } from '@/lib/billing/cancel';
+import { previewCancel } from '@/lib/billing/running-debit';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 const UNAVAILABLE = 'Mollie is niet bereikbaar. Er is niets gewijzigd; probeer het zo opnieuw.';
@@ -26,7 +27,9 @@ export async function GET(req: NextRequest) {
   const customerId = mollieCustomerId(user.meta);
   if (!customerId) return NextResponse.json({ subscriptions: [] });
   try {
-    return NextResponse.json({ subscriptions: await deps.fetchLive(customerId) });
+    const subscriptions = await deps.fetchLive(customerId);
+    const preview = subscriptions.length > 0 ? await previewCancel(customerId, subscriptions) : null;
+    return NextResponse.json({ subscriptions, preview });
   } catch (err) {
     console.error('[admin/cancel-subscription] list failed', customerId, err instanceof Error ? err.message : err);
     return NextResponse.json({ error: 'Mollie is niet bereikbaar.' }, { status: 503 });
@@ -46,7 +49,7 @@ export async function POST(req: NextRequest) {
 
   switch (result.status) {
     case 'cancelled':
-      return NextResponse.json({ accessUntil: result.accessUntil, recorded: result.recorded });
+      return NextResponse.json({ accessUntil: result.accessUntil, recorded: result.recorded, debit: result.debit });
     case 'partial':
       return NextResponse.json(
         { error: `${result.failed} abonnement(en) niet opgezegd, ${result.cancelled} wel. Probeer het opnieuw of zeg op in Mollie.` },

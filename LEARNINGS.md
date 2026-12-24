@@ -6234,3 +6234,21 @@ Lokaal inloggen als admin: de wachtwoord-hook blokkeert `tests/helpers/session.m
 **Outcome:** SUCCESS (lokaal: 919 unit tests, tsc, eslint, `next build`, en met Playwright een echt Mollie-testabonnement opgezegd; anoniem 401, klant 403)
 **What worked / went wrong:** Een klant opzeggen vanaf deze machine kan niet: `.env.local` wijst naar de productiedatabase maar heeft een Mollie-`test_`-sleutel; de live sleutel staat alleen op Vercel. `listLiveSubscriptions()` geeft bij een Mollie-storing `[]`, waardoor opzeggen "geen actief abonnement" meldde terwijl er wel een liep; opzeggen gebruikt nu de variant die gooit en meldt 503. Maandelijkse incasso's krijgen geen rij in `payments`, dus "1 betaling" in de lade zegt niets over verlengingen.
 **Lesson:** Een leesfunctie die bij een storing leeg teruggeeft is goed voor een pagina en fout voor een handeling. Vraag vóór een handeling met geld de bron, en laat "onbereikbaar" een eigen antwoord zijn.
+
+## 2026-12-24 — Opzeggen terwijl de volgende afschrijving al loopt
+**Changed:** nieuw `lib/billing/renewal-debit.ts` (tegenhouden, einddatum, terugbetalen), `lib/billing/cancel.ts`, `lib/billing/change.ts` (laatste onderdeel eraf = opzeggen), `lib/mollie-modules.ts` (late verlenging: terug en nooit toekennen), opzegmail in vijf varianten + nieuwe terugbetaalmail (NL/EN/AR), profiel, kiezer en admin-lade, gebruiksvoorwaarden §3, terugbetalingsbeleid §2, akkoordregel onder de betaalknop, vier testbestanden.
+**Outcome:** SUCCESS (tsc, 942 unit tests, next build; echte terugbetaling in Mollie-testmodus). Niet live getest: een SEPA-incasso, want het testprofiel heeft die methode niet.
+**What worked / went wrong:** Een klant zegde op de verlengdag op en kreeg "er wordt niets meer afgeschreven", terwijl de incasso al liep. Aan `accessUntil` (een maand te ver) was te zien dat Mollie `nextPaymentDate` al had doorgeschoven. `amountRefunded` blijft 0 zolang een terugbetaling `pending` is.
+**Lesson:** Een abonnement stoppen is niet hetzelfde als geen geld meer innen. Vraag bij een belofte over geld eerst wat er nog onderweg is, en laat "onbekend" een eigen zin hebben.
+
+## 2026-12-24 — Eerste verlenging een dag na de betaalde maand
+**Changed:** `firstRenewalDate()` in `lib/billing/coterm.ts`, gebruikt door `syncSubscription()` in `lib/mollie-modules.ts`; tests in `coterm.test.ts` en `renewal-after-cancel.test.ts`; `docs/decisions/billing-coterm.md`.
+**Outcome:** SUCCESS (tsc, 951 unit tests, build; in Mollie-testmodus: gekocht 24-12 → eerste incasso 25-01).
+**What worked / went wrong:** De verlengdag viel op de laatste betaalde dag, en Mollie maakt de afschrijving al vroeg op die dag aan. Eerst leek een aparte "betaald tot"-datum nodig; door de hele verlengdatum te verschuiven blijven toegang en deelbedrag vanzelf kloppen. `next build` viel twee keer om op het ophalen van Google Fonts; de derde keer, zonder wijziging, slaagde hij.
+**Lesson:** Verschuif de ene datum waar alles al uit volgt, in plaats van een tweede datum ernaast te zetten.
+
+## 2026-12-24 — Automatische terugbetaling weer verwijderd
+**Changed:** `lib/billing/renewal-debit.ts`, `lib/email/send-refund.ts` en `templates/refund.ts` weg; `lib/billing/running-debit.ts` leest alleen nog of er iets loopt. Opzegmail (NL/EN/AR), profiel, kiezer, admin-lade, gebruiksvoorwaarden §3 en terugbetalingsbeleid §2 zeggen dat een lopende afschrijving nog meetelt. De mail zegt nu "tot" in plaats van "tot en met": de toegang sluit aan het begin van die dag.
+**Outcome:** SUCCESS (tsc, 941 unit tests, build). Een echte lopende SEPA-incasso is niet getest.
+**What worked / went wrong:** Vervangt de aanpak uit de eerste entry van vandaag. Door de verlengdatum een dag op te schuiven is de incassodag de eerste dag van de nieuwe maand, en dan is die maand gewoon verschuldigd.
+**Lesson:** Zoek eerst de oorzaak in de planning; dan hoeft het vangnet niet gebouwd te worden.

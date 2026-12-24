@@ -58,13 +58,25 @@ export default async function GebruiksvoorwaardenPage({ params }: Props) {
           <li>Valse of misleidende informatie in te voeren via het e-mailformulier</li>
         </ul>
 
-        <h2>3. Inhoud en nauwkeurigheid</h2>
+        <h2>3. Abonnement, betaling en opzeggen</h2>
+        <p>Een betaald onderdeel is een <strong>maandabonnement</strong>, geen eenmalige aankoop. Door te betalen start je het abonnement en ga je akkoord met deze gebruiksvoorwaarden.</p>
+        <ul>
+          <li><strong>Prijs.</strong> Je betaalt het bedrag per maand dat je ziet voordat je betaalt.</li>
+          <li><strong>Automatisch verlengen.</strong> Je abonnement wordt elke maand automatisch verlengd, totdat je opzegt. Er is geen minimale looptijd.</li>
+          <li><strong>Automatisch afschrijven.</strong> Met je eerste betaling geef je toestemming om het maandbedrag automatisch af te schrijven. Betaal je met iDEAL, dan gaat dat via SEPA-incasso. De datum van de volgende afschrijving staat bij <strong>Mijn account</strong>.</li>
+          <li><strong>Opzeggen.</strong> Je kunt op elk moment zelf opzeggen bij <strong>Mijn account</strong>, of door te mailen naar <a href="mailto:support@inburgeringoefenen.nl">support@inburgeringoefenen.nl</a>. Opzeggen kost niets. Je krijgt een bevestiging per e-mail.</li>
+          <li><strong>Toegang na opzeggen.</strong> Je houdt toegang tot het einde van de maand die je hebt betaald.</li>
+          <li><strong>Er loopt al een afschrijving.</strong> Een afschrijving duurt een paar werkdagen. Zeg je op terwijl de afschrijving voor de volgende maand al loopt? Dan gaat die nog door. Je betaalt die maand en houdt er toegang voor. Daarna schrijven we niets meer af. Voordat je opzegt, zie je of er al een afschrijving loopt en tot wanneer je toegang hebt.</li>
+        </ul>
+        <p>Meer over terugbetalen staat in ons <Link href="/terugbetalingsbeleid">terugbetalingsbeleid</Link>.</p>
+
+        <h2>4. Inhoud en nauwkeurigheid</h2>
         <p>Alle oefenvragen en oefenopdrachten op dit platform zijn <strong>zelf geschreven</strong> en worden gecontroleerd door een gecertificeerde NT2-docent. Ze volgen de <em>vorm</em> van het officiële examen — het aantal vragen, de tijdsduur en het soort opgaven — maar zijn geen weergave van examenmateriaal van DUO: dat materiaal is auteursrechtelijk beschermd en mag niet worden overgenomen. Wij streven naar nauwkeurigheid, maar kunnen <strong>geen garantie geven</strong> dat de inhoud altijd volledig up-to-date of foutloos is. Het officiële inburgeringsexamen wordt beheerd door <a href="https://www.duo.nl" target="_blank" rel="noopener noreferrer">DUO (Dienst Uitvoering Onderwijs)</a>. Raadpleeg altijd de officiële DUO-richtlijnen voor de meest actuele informatie.</p>
 
-        <h2>4. Intellectueel eigendom</h2>
+        <h2>5. Intellectueel eigendom</h2>
         <p>Alle inhoud op dit platform — inclusief teksten, vragen, ontwerp en code — is eigendom van Inburgering Oefenen of wordt gebruikt met toestemming. Niets van dit platform mag worden gekopieerd, verspreid of gepubliceerd zonder uitdrukkelijke schriftelijke toestemming, tenzij anders bepaald door de wet.</p>
 
-        <h2>5. Aansprakelijkheid</h2>
+        <h2>6. Aansprakelijkheid</h2>
         <p>Inburgering Oefenen is niet aansprakelijk voor:</p>
         <ul>
           <li>Onjuiste of onvolledige informatie op het platform</li>
@@ -74,19 +86,19 @@ export default async function GebruiksvoorwaardenPage({ params }: Props) {
         </ul>
         <p>Het platform wordt aangeboden &quot;zoals het is&quot; (<em>as is</em>), zonder enige garantie van ononderbroken beschikbaarheid.</p>
 
-        <h2>6. E-mail en communicatie</h2>
+        <h2>7. E-mail en communicatie</h2>
         <p>Door je e-mailadres in te voeren ga je akkoord met het ontvangen van jouw persoonlijke toetsresultaten en optionele gratis oefenmaterialen van Inburgering Oefenen. Je kunt je op elk moment afmelden via de afmeldlink in onze e-mails of door te mailen naar <a href="mailto:contact@inburgeringoefenen.nl">contact@inburgeringoefenen.nl</a>.</p>
 
-        <h2>7. Privacy</h2>
+        <h2>8. Privacy</h2>
         <p>Het verzamelen en verwerken van persoonsgegevens is beschreven in ons <Link href="/privacybeleid">Privacybeleid</Link>, dat onderdeel uitmaakt van deze gebruiksvoorwaarden.</p>
 
-        <h2>8. Toepasselijk recht</h2>
+        <h2>9. Toepasselijk recht</h2>
         <p>Op deze gebruiksvoorwaarden is <strong>Nederlands recht</strong> van toepassing. Eventuele geschillen worden voorgelegd aan de bevoegde Nederlandse rechter.</p>
 
-        <h2>9. Wijzigingen</h2>
+        <h2>10. Wijzigingen</h2>
         <p>Wij behouden ons het recht voor deze gebruiksvoorwaarden op elk moment te wijzigen. Gewijzigde voorwaarden worden gepubliceerd op deze pagina met een nieuwe &quot;Laatste update&quot; datum. Voortgezet gebruik van het platform na publicatie van gewijzigde voorwaarden geldt als aanvaarding.</p>
 
-        <h2>10. Contact</h2>
+        <h2>11. Contact</h2>
         <p>Voor vragen over deze gebruiksvoorwaarden: <a href="mailto:contact@inburgeringoefenen.nl">contact@inburgeringoefenen.nl</a>.</p>
       </div>
           </article>

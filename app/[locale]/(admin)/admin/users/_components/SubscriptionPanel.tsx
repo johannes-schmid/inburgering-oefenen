@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
+import type { CancelPreview, DebitOutcome } from '@/lib/billing/running-debit';
 import type { SubscriptionSummary } from '@/lib/subscriptions';
 
 /**
@@ -15,8 +16,15 @@ import type { SubscriptionSummary } from '@/lib/subscriptions';
 type State =
   | { kind: 'loading' }
   | { kind: 'error'; message: string }
-  | { kind: 'ready'; subscriptions: SubscriptionSummary[] }
-  | { kind: 'done'; accessUntil: string | null; recorded: boolean };
+  | { kind: 'ready'; subscriptions: SubscriptionSummary[]; preview: CancelPreview | null }
+  | { kind: 'done'; accessUntil: string | null; recorded: boolean; debit: DebitOutcome };
+
+const DEBIT_LINE: Record<DebitOutcome, string> = {
+  none: 'Er wordt niets meer afgeschreven.',
+  running: 'De lopende afschrijving gaat nog door. Daarna wordt er niets meer afgeschreven.',
+  change_pending: 'Alleen de afschrijving voor de laatste wijziging loopt nog.',
+  unknown: 'Mollie gaf de lopende betalingen niet terug. Een afschrijving die al liep, gaat nog door.',
+};
 
 /** `2027-01-10` → `10 januari 2027`, zonder tijdzoneverschuiving. */
 function fmtDay(iso: string): string {
@@ -41,7 +49,7 @@ export default function SubscriptionPanel({ userId, email }: { userId: string; e
       const res = await fetch(`/api/admin/cancel-subscription?userId=${encodeURIComponent(userId)}`);
       const json = await res.json();
       if (!res.ok) throw new Error(json.error);
-      return { kind: 'ready', subscriptions: json.subscriptions };
+      return { kind: 'ready', subscriptions: json.subscriptions, preview: json.preview ?? null };
     } catch (err) {
       return { kind: 'error', message: (err instanceof Error && err.message) || 'Laden is niet gelukt.' };
     }
@@ -64,7 +72,7 @@ export default function SubscriptionPanel({ userId, email }: { userId: string; e
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error);
-      setState({ kind: 'done', accessUntil: json.accessUntil, recorded: json.recorded });
+      setState({ kind: 'done', accessUntil: json.accessUntil, recorded: json.recorded, debit: json.debit });
     } catch (err) {
       setError((err instanceof Error && err.message) || 'Opzeggen is niet gelukt.');
       setState(await load());
@@ -84,7 +92,7 @@ export default function SubscriptionPanel({ userId, email }: { userId: string; e
       <div className="rounded-xl p-3 bg-surface-container-low space-y-1" role="status">
         <p className="text-sm font-semibold text-on-surface">Abonnement opgezegd</p>
         <p className="text-xs text-on-surface-variant">
-          Er wordt niets meer afgeschreven.
+          {DEBIT_LINE[state.debit]}
           {state.recorded && state.accessUntil && ` De toegang loopt tot ${fmtDay(state.accessUntil)}.`}
         </p>
         {!state.recorded && (
@@ -97,7 +105,8 @@ export default function SubscriptionPanel({ userId, email }: { userId: string; e
   }
 
   const live = state.kind === 'ready' ? state.subscriptions : [];
-  const until = live.map(s => s.nextPaymentDate ?? '').sort().pop();
+  const preview = state.kind === 'ready' ? state.preview : null;
+  const until = preview?.accessUntil;
 
   return (
     <div className="space-y-2">
@@ -130,7 +139,9 @@ export default function SubscriptionPanel({ userId, email }: { userId: string; e
             <div className="space-y-2.5">
               <p className="text-sm text-on-surface">
                 Abonnement van <span className="font-semibold break-all">{email}</span> opzeggen?{' '}
-                {until ? `De toegang loopt tot ${fmtDay(until)}.` : 'De modules blijven open.'} De klant krijgt een
+                {until ? `De toegang loopt tot ${fmtDay(until)}.` : 'De modules blijven open.'}{' '}
+                {preview?.debitRunning && 'Er loopt al een afschrijving voor de volgende maand; die gaat nog door. '}
+                De klant krijgt een
                 bevestiging per e-mail.
               </p>
               <div className="flex gap-2">

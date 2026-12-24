@@ -27,6 +27,8 @@ import { discountPctForCode } from '@/lib/discount-codes';
 import { endingModules, ONA_MODULE_ID, renewingModules } from '@/lib/entitlements';
 import { isOnaAvailable } from '@/lib/ona/access';
 import { latestDiscountCode, listLiveSubscriptions, validMandateId } from '@/lib/subscriptions';
+import { cancelDeps, cancelForUser } from '@/lib/billing/cancel';
+import { previewCancel } from '@/lib/billing/running-debit';
 import { applyChange } from '@/lib/billing/metadata';
 import { quoteChange, type ChangeQuote } from '@/lib/billing/coterm';
 import { syncSubscription, type ModuleChangeMetadata } from '@/lib/mollie-modules';
@@ -41,7 +43,8 @@ export type ChangeErrorCode =
   | 'no_period'
   | 'nothing'
   | 'not_available'
-  | 'charge_failed';
+  | 'charge_failed'
+  | 'cancel_failed';
 
 export type PublicQuote = Pick<
   ChangeQuote,
@@ -57,6 +60,8 @@ export type PublicQuote = Pick<
 > & {
   /** Wat het abonnement nu werkelijk incasseert — kan afwijken van de berekening bij oude abonnementen. */
   monthlyNowCents: number;
+  /** Er loopt al een afschrijving voor de volgende maand, en die telt nog mee. */
+  debitRunning: boolean;
 };
 
 export type ChangeResult =
@@ -140,6 +145,10 @@ export async function changeModules(req: {
   });
   if (!quote.changed) return { ok: false, code: 'nothing', status: 400 };
 
+  // Het laatste onderdeel eraf is gewoon opzeggen, met dezelfde afhandeling van een lopende afschrijving.
+  const preview = quote.cancelsSubscription
+    ? await previewCancel(customerId, await listLiveSubscriptions(customerId))
+    : null;
   const publicQuote: PublicQuote = {
     newlyGranted: quote.newlyGranted,
     restored: quote.restored,
@@ -148,9 +157,10 @@ export async function changeModules(req: {
     chargeNowCents: quote.chargeNowCents,
     waived: quote.waived,
     monthlyAfterCents: quote.monthlyAfterCents,
-    periodEnd,
+    periodEnd: preview?.accessUntil ?? periodEnd,
     cancelsSubscription: quote.cancelsSubscription,
     monthlyNowCents: period.monthlyNowCents,
+    debitRunning: preview?.debitRunning ?? false,
   };
   if (!req.confirm) return { ok: true, mode: 'preview', quote: publicQuote };
 
@@ -227,12 +237,17 @@ export async function changeModules(req: {
     await recordPayment(admin, payment.id, req, quote, added, payment.status);
   }
 
+  if (quote.cancelsSubscription) {
+    const result = await cancelForUser(cancelDeps(admin, req.userId), { locale: req.locale });
+    if (result.status !== 'cancelled') return { ok: false, code: 'cancel_failed', status: 502 };
+    await track('cancel');
+    return { ok: true, mode: 'applied', quote: { ...publicQuote, periodEnd: result.accessUntil ?? publicQuote.periodEnd } };
+  }
+
   const next = {
     ...meta,
     ...applyChange(meta, { add: added, remove: quote.removed, periodEnd }),
-    ...(quote.cancelsSubscription
-      ? { subscription_canceled_at: new Date().toISOString() }
-      : resuming ? { subscription_canceled_at: null } : {}),
+    ...(resuming ? { subscription_canceled_at: null } : {}),
   };
   await admin.auth.admin.updateUserById(req.userId, { user_metadata: next });
   await syncSubscription(mollie, {

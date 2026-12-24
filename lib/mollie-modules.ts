@@ -30,6 +30,7 @@ import type { Payment } from '@mollie/api-client';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { parseSelection } from '@/lib/pricing';
 import { monthlyAmountCents } from '@/lib/billing/amount';
+import { firstRenewalDate } from '@/lib/billing/coterm';
 import { parseModuleId, renewingModules, type ModuleId } from '@/lib/entitlements';
 import { listLiveSubscriptions } from '@/lib/subscriptions';
 import { applyChange, grantPurchase, grantRenewal, revertGrant } from '@/lib/billing/metadata';
@@ -119,6 +120,14 @@ export async function fulfilModulePayment(
   // A renewal Mollie generated from the subscription. It confirms access and never touches the
   // subscription: changing it from here would compound with every monthly payment.
   if (payment.subscriptionId) {
+    // Geïnd nadat het abonnement was opgezegd: de einddatum staat al op het account en omvat deze
+    // maand. `grantRenewal` zou hem wissen, en dan bleef de module open zonder einde.
+    const customerId = payment.customerId as string;
+    const subscription = await mollie.customerSubscriptions.get(payment.subscriptionId, { customerId });
+    if (subscription.status === 'canceled') {
+      const owned = (existing.modules as string[] | undefined) ?? [];
+      return { modules: owned, plan: planFor(owned), subscriptionCreated: false };
+    }
     const next = { ...existing, ...grantRenewal(existing, bought) };
     await writeMeta(supabase, userId, next);
     return { modules: next.modules, plan: planFor(next.modules), subscriptionCreated: false };
@@ -167,20 +176,6 @@ export async function fulfilModulePayment(
   return { modules: next.modules, plan: planFor(next.modules), subscriptionCreated };
 }
 
-/**
- * Today + one month as `YYYY-MM-DD`, clamped to the end of a shorter month (31 Jan -> 28 Feb) so a
- * subscription started on the 31st never rolls into the following month.
- */
-function oneMonthFromToday(): string {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = now.getMonth() + 1;
-  const lastDay = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
-  const d = Math.min(now.getDate(), lastDay);
-  const next = new Date(Date.UTC(y, m, d));
-  return next.toISOString().slice(0, 10);
-}
-
 /** Staat op het bankafschrift bij elke incasso: leesbare namen, geen interne ids. */
 function subscriptionDescription(renewing: string[]): string {
   return `Inburgering Oefenen — ${renewing.map(moduleLabel).join(', ')}`;
@@ -192,7 +187,7 @@ function subscriptionDescription(renewing: string[]): string {
  *  - nothing renews → every live subscription is cancelled;
  *  - a live subscription exists → PATCH amount, description and metadata (and the mandate, when a
  *    checkout just created a fresh one). The renewal date does not move;
- *  - none exists → create one, starting a month out. Without `startDate` Mollie collects today, on
+ *  - none exists → create one, starting the day after the paid month. Without `startDate` Mollie collects today, on
  *    top of the payment that just paid for this month — every customer was once charged twice.
  *
  * More than one live subscription is the state the old cancel-and-recreate could leave behind when
@@ -211,7 +206,7 @@ export async function syncSubscription(
     webhookUrl?: string;
     mandateId?: string;
     idempotencyKey?: string;
-    /** Alleen bij aanmaken: de eerste incassodatum. Standaard een maand na vandaag. */
+    /** Alleen bij aanmaken: de eerste incassodatum. Standaard `firstRenewalDate()`. */
     startDate?: string;
   }
 ): Promise<boolean> {
@@ -258,7 +253,7 @@ export async function syncSubscription(
       amount,
       interval: '1 month',
       description,
-      startDate: opts.startDate ?? oneMonthFromToday(),
+      startDate: opts.startDate ?? firstRenewalDate(),
       webhookUrl: opts.webhookUrl,
       metadata,
       ...(opts.idempotencyKey ? { idempotencyKey: opts.idempotencyKey } : {}),

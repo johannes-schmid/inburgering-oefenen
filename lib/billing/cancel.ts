@@ -5,6 +5,9 @@
  * Opzeggen stopt elk lopend Mollie-abonnement en trekt **geen** toegang in: de lopende periode is
  * betaald, dus elke module krijgt de datum waarop de volgende incasso zou vallen als einddatum.
  *
+ * Liep er al een afschrijving voor de volgende maand, dan telt die nog mee: de klant betaalt die
+ * maand, houdt er toegang voor, en de mail zegt dat: zie `lib/billing/running-debit.ts`.
+ *
  * De metadata wordt ook bij een gedeeltelijke mislukking geschreven: als drie van de vier
  * abonnementen gestopt zijn, is "er is niets opgezegd" het verkeerde antwoord.
  *
@@ -14,6 +17,7 @@ import { Resend } from 'resend';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { cancelAll } from '@/lib/billing/metadata';
 import { renewingModules } from '@/lib/entitlements';
+import { accessAfterCancel, findRunningDebit, type DebitOutcome, type RunningDebit } from '@/lib/billing/running-debit';
 import { cancelAllSubscriptions, fetchLiveSubscriptions, type SubscriptionSummary } from '@/lib/subscriptions';
 import { cancellationEmail, cancellationSubject } from '@/lib/email/templates/cancellation';
 import type { EmailLocale } from '@/lib/email/i18n';
@@ -26,6 +30,8 @@ type CancellationMail = {
   locale: EmailLocale;
   accessUntil: string | null;
   modules: string[];
+  debit: DebitOutcome;
+  debitCents: number;
 };
 
 export type CancelDeps = {
@@ -33,6 +39,7 @@ export type CancelDeps = {
   writeMeta: (meta: Meta) => Promise<boolean>;
   fetchLive: (customerId: string) => Promise<SubscriptionSummary[]>;
   cancelAll: typeof cancelAllSubscriptions;
+  findDebit: (customerId: string, subscriptionIds: string[]) => Promise<RunningDebit>;
   sendEmail: (mail: CancellationMail) => Promise<void>;
 };
 
@@ -40,13 +47,13 @@ export type CancelResult =
   | { status: 'not_found' | 'no_customer' | 'no_subscription' | 'unavailable' }
   | { status: 'partial'; cancelled: number; failed: number }
   /** `recorded: false`: Mollie incasseert niets meer, maar de einddatum staat niet op het account. */
-  | { status: 'cancelled'; cancelled: number; accessUntil: string | null; recorded: boolean };
+  | { status: 'cancelled'; cancelled: number; accessUntil: string | null; recorded: boolean; debit: DebitOutcome };
 
 export function mollieCustomerId(meta: Meta): string | null {
   return typeof meta.mollie_customer_id === 'string' ? meta.mollie_customer_id : null;
 }
 
-export async function cancelForUser(deps: CancelDeps): Promise<CancelResult> {
+export async function cancelForUser(deps: CancelDeps, opts: { locale?: string } = {}): Promise<CancelResult> {
   const user = await deps.readUser();
   if (!user) return { status: 'not_found' };
   const { meta } = user;
@@ -63,11 +70,18 @@ export async function cancelForUser(deps: CancelDeps): Promise<CancelResult> {
   }
   if (live.length === 0) return { status: 'no_subscription' };
 
-  const { cancelled, failed, accessUntil } = await deps.cancelAll(customerId);
+  const { cancelled, failed, accessUntil: nextPayment } = await deps.cancelAll(customerId);
   if (cancelled.length === 0 && failed.length === 0) return { status: 'unavailable' };
 
   let recorded = true;
+  let accessUntil = nextPayment;
+  let debit: DebitOutcome = 'none';
   if (cancelled.length > 0) {
+    // Pas ná het opzeggen: een gestopt abonnement maakt geen nieuwe afschrijving meer aan.
+    const running = await deps.findDebit(customerId, cancelled);
+    debit = running.outcome;
+    accessUntil = accessAfterCancel(nextPayment, running.createdOn);
+    const locale = opts.locale ?? meta.locale;
     recorded = await deps.writeMeta({
       ...meta,
       subscription_canceled_at: new Date().toISOString(),
@@ -79,14 +93,16 @@ export async function cancelForUser(deps: CancelDeps): Promise<CancelResult> {
     await deps.sendEmail({
       email: user.email,
       firstName: typeof meta.full_name === 'string' ? meta.full_name.split(' ')[0] : '',
-      locale: meta.locale === 'en' || meta.locale === 'ar' ? meta.locale : 'nl',
+      locale: locale === 'en' || locale === 'ar' ? locale : 'nl',
       accessUntil,
       modules: renewingModules(meta),
+      debit,
+      debitCents: running.amountCents,
     });
   }
 
   if (failed.length > 0) return { status: 'partial', cancelled: cancelled.length, failed: failed.length };
-  return { status: 'cancelled', cancelled: cancelled.length, accessUntil, recorded };
+  return { status: 'cancelled', cancelled: cancelled.length, accessUntil, recorded, debit };
 }
 
 export function cancelDeps(admin: SupabaseClient, userId: string): CancelDeps {
@@ -102,6 +118,7 @@ export function cancelDeps(admin: SupabaseClient, userId: string): CancelDeps {
     },
     fetchLive: fetchLiveSubscriptions,
     cancelAll: cancelAllSubscriptions,
+    findDebit: findRunningDebit,
     sendEmail: sendCancellationEmail,
   };
 }
@@ -110,7 +127,7 @@ export function cancelDeps(admin: SupabaseClient, userId: string): CancelDeps {
  * Gooit nooit: het abonnement is al opgezegd als dit draait, dus een storing bij Resend mag van een
  * geslaagde opzegging geen fout maken.
  */
-async function sendCancellationEmail({ email, firstName, locale, accessUntil, modules }: CancellationMail): Promise<void> {
+async function sendCancellationEmail({ email, firstName, locale, accessUntil, modules, debit, debitCents }: CancellationMail): Promise<void> {
   if (!email || !process.env.RESEND_API_KEY) return;
   try {
     const baseUrl = process.env.BASE_URL || 'https://inburgeringoefenen.nl';
@@ -120,7 +137,7 @@ async function sendCancellationEmail({ email, firstName, locale, accessUntil, mo
       to: email,
       subject: cancellationSubject(locale),
       html: cancellationEmail(
-        { firstName, accessUntil, modules, accountUrl: `${baseUrl}/${locale}/dashboard/profiel` },
+        { firstName, accessUntil, modules, debit, debitCents, accountUrl: `${baseUrl}/${locale}/dashboard/profiel` },
         locale
       ),
     });

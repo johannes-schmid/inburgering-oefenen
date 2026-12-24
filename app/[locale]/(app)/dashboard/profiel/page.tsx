@@ -14,6 +14,7 @@ import AppShell from '../../components/AppShell';
 import LogoutButton from './LogoutButton';
 import CancelSubscription from './CancelSubscription';
 import { listLiveSubscriptions } from '@/lib/subscriptions';
+import { previewCancel } from '@/lib/billing/running-debit';
 import { listInvoiceablePayments } from '@/lib/invoices/server';
 import InvoiceDownload from './InvoiceDownload';
 import { euro } from '@/lib/pricing';
@@ -54,6 +55,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ locale
     .map(s => s.nextPaymentDate)
     .filter((d): d is string => Boolean(d))
     .sort()[0];
+  const cancelPreview = customerId && subscriptions.length > 0 ? await previewCancel(customerId, subscriptions) : null;
   const canceledAt = typeof meta.subscription_canceled_at === 'string' ? meta.subscription_canceled_at : null;
   // Per module sinds co-terming: wat verlengt, en wat opgezegd is en tot wanneer open blijft. De
   // opzegmelding hoort alleen bij een account waar niets meer verlengt.
@@ -168,7 +170,10 @@ export default async function ProfilePage({ params }: { params: Promise<{ locale
                     <a href={`/${locale}/dashboard/pakketten?vanaf=profiel`} className="g-btn g-btn-ghost g-btn-sm">
                       Onderdelen aanpassen
                     </a>
-                    <CancelSubscription accessHint={nextPayment ? formatDutchDate(nextPayment) : null} />
+                    <CancelSubscription
+                      accessHint={cancelPreview?.accessUntil ? formatDutchDate(cancelPreview.accessUntil) : null}
+                      debitRunning={cancelPreview?.debitRunning ?? false}
+                    />
                   </div>
                 </>
               ) : (

@@ -22,6 +22,7 @@
  */
 import { applyDiscount, priceForSelection, type ModuleSelection } from '@/lib/pricing';
 import type { ModuleId } from '@/lib/entitlements';
+import { paidDateAmsterdam } from '@/lib/invoices/core';
 
 /**
  * Onder dit bedrag wordt er niets geïncasseerd en zijn de dagen gratis (besluit eigenaar).
@@ -84,6 +85,24 @@ export function periodStartFor(periodEnd: string): string {
   const lastDay = new Date(Date.UTC(prevYear, prevMonth, 0)).getUTCDate();
   const day = Math.min(d, lastDay);
   return `${prevYear}-${String(prevMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+/** Eén kalendermaand verder, geklemd: 31 januari → 28 februari. */
+export function addMonth(date: string): string {
+  const [y, m, d] = date.split('-').map(Number);
+  const lastDay = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m, Math.min(d, lastDay))).toISOString().slice(0, 10);
+}
+
+/**
+ * De eerste incassodatum van een nieuw abonnement: de dag ná de betaalde maand (besluit eigenaar, 24-12).
+ *
+ * Mollie maakt de afschrijving al vroeg op de incassodatum aan. Viel die op de laatste betaalde dag,
+ * dan was opzeggen op die dag altijd te laat. De eerste periode duurt dus een dag langer; de klant
+ * krijgt die dag, en alles wat met `nextPaymentDate` rekent blijft kloppen.
+ */
+export function firstRenewalDate(now = new Date()): string {
+  return new Date(utc(addMonth(paidDateAmsterdam(now.toISOString()))) + DAY).toISOString().slice(0, 10);
 }
 
 const uniq = <T,>(xs: T[]) => [...new Set(xs)];

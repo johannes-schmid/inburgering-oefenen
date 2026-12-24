@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MIN_CHARGE_CENTS, periodStartFor, quoteChange } from '@/lib/billing/coterm';
+import { firstRenewalDate, MIN_CHARGE_CENTS, periodStartFor, quoteChange } from '@/lib/billing/coterm';
 import { BUNDLE_PRICE_CENTS } from '@/lib/pricing';
 
 const A2_LEZEN = 'a2:lezen' as const;
@@ -150,5 +150,27 @@ describe('quoteChange — ongeldige invoer', () => {
   it('een module die in één verzoek erbij én eraf gaat, telt als niets', () => {
     const q = quoteChange({ ...base, renewing: [A2_LEZEN], add: [A2_SPREKEN], remove: [A2_SPREKEN], today: '2026-11-20' });
     expect(q.changed).toBe(false);
+  });
+});
+
+describe('firstRenewalDate: de eerste incasso valt een dag ná de betaalde maand', () => {
+  it.each([
+    ['2026-11-23T10:00:00Z', '2026-12-24'],
+    ['2026-12-31T10:00:00Z', '2027-02-01'],
+    ['2027-01-31T10:00:00Z', '2027-03-01'],
+    ['2028-01-31T10:00:00Z', '2028-03-01'],
+    ['2027-01-30T10:00:00Z', '2027-03-01'],
+    ['2026-12-01T10:00:00Z', '2027-01-02'],
+    // 23:30 UTC is in Nederland al de volgende dag, en die datum ziet de klant.
+    ['2026-11-22T23:30:00Z', '2026-12-24'],
+  ])('%s → %s', (now, expected) => {
+    expect(firstRenewalDate(new Date(now))).toBe(expected);
+  });
+});
+
+describe('de extra dag kost niets', () => {
+  it('op de dag van aankoop erbij: nooit meer dan een volle maand', () => {
+    const q = quoteChange({ renewing: ['knm'], paidThrough: [], add: [A2_LEZEN], remove: [], periodEnd: '2027-03-01', today: '2027-01-30', discountPct: 0 });
+    expect(q.chargeNowCents).toBe(995);
   });
 });

@@ -1,5 +1,7 @@
 import { type EmailLocale, t } from '../i18n';
 import { renderEmail } from '../layout';
+import { euro } from '@/lib/pricing';
+import type { DebitOutcome } from '@/lib/billing/running-debit';
 
 /**
  * Cancellation confirmation — sent once, immediately after a successful cancellation.
@@ -62,6 +64,8 @@ export function cancellationEmail(
     firstName,
     accessUntil,
     modules = [],
+    debit = 'none',
+    debitCents = 0,
     accountUrl,
   }: {
     firstName: string;
@@ -69,19 +73,26 @@ export function cancellationEmail(
     accessUntil: string | null;
     /** Module slugs that were cancelled, for naming them explicitly. */
     modules?: string[];
+    /** Wat er met een al lopende afschrijving gebeurt. Alleen bij `none` mag er "niets meer" staan. */
+    debit?: DebitOutcome;
+    debitCents?: number;
     accountUrl: string;
   },
   locale: EmailLocale,
 ): string {
   const s = t[locale].cancellation;
   const named = modules.map(moduleLabel);
+  const intro =
+    debit === 'none' ? s.body
+    : debit === 'running' ? s.debit.running(euro(debitCents))
+    : s.debit[debit];
 
   const body = `
 <div class="hero">
   <span class="chip-d">${s.label}</span>
   <h1 class="hero-h1">${s.title}</h1>
   <p class="hero-greet">${s.greeting(firstName)}</p>
-  <p class="hero-sub">${s.body}</p>
+  <p class="hero-sub">${intro}</p>
 </div>
 <div class="sec">
   <div class="panel">
