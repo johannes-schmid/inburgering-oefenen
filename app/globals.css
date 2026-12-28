@@ -10,6 +10,7 @@
 @import "./glas-public-blog.css";
 @import "./glas-public-faq.css";
 @import "./glas-public-oefenexamen.css";
+@import "./glas-public-oefenbladen.css";
 @import "./glas-uitleg.css";
 
 @source "../data/**/*.ts";

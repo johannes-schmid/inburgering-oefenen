@@ -8,6 +8,7 @@ import { hasDbFreePractice } from '@/lib/free-practice-db';
 import { FEATURES } from '@/lib/features';
 import { FAQ_INDEXED_LOCALES, FAQ_REVIEWED } from '@/data/faq';
 import { getSortedPosts, getPostSlug, hasTranslation } from '@/data/blog-posts';
+import { indexableOefenbladen } from '@/data/oefenbladen';
 import { publishedGuides, indexableLocales } from '@/data/guides/helpers';
 
 const LOCALES = routing.locales;
@@ -229,6 +230,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'weekly',
       priority: 0.9
     });
+  }
+
+  /* De oefenbladen bij de video's: alleen wat de docent heeft nagekeken, net als `robots` op de pagina. */
+  for (const blad of indexableOefenbladen()) {
+    for (const locale of LOCALES) {
+      entries.push({ url: absUrl(locale, `oefenbladen/${blad.slug}`), changeFrequency: 'monthly', priority: 0.6 });
+    }
   }
 
   // Topic quizzes stay out of the sitemap until their A2 content exists.

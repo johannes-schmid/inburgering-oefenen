@@ -6252,3 +6252,9 @@ Lokaal inloggen als admin: de wachtwoord-hook blokkeert `tests/helpers/session.m
 **Outcome:** SUCCESS (tsc, 941 unit tests, build). Een echte lopende SEPA-incasso is niet getest.
 **What worked / went wrong:** Vervangt de aanpak uit de eerste entry van vandaag. Door de verlengdatum een dag op te schuiven is de incassodag de eerste dag van de nieuwe maand, en dan is die maand gewoon verschuldigd.
 **Lesson:** Zoek eerst de oorzaak in de planning; dan hoeft het vangnet niet gebouwd te worden.
+
+## 2026-12-28 — Per YouTube-video een pagina met een gratis pdf
+**Changed:** `data/oefenbladen.ts`, `app/[locale]/(main)/oefenbladen/[slug]/`, `app/glas-public-oefenbladen.css`, `i18n/routing.ts`, `app/sitemap.ts`, `messages/*.json` (`oefenbladen`), `public/oefenbladen/`, `tests-unit/oefenbladen.test.ts`.
+**Outcome:** SUCCESS (tsc, eslint, 931 unit tests, `next build`; pagina's bekeken in nl/en/ar, desktop en mobiel).
+**What worked / went wrong:** `next build` viel in de worktree eerst vijf keer om: een productiebuild leest `.env.development.local` niet (Resend, MCP), en één keer haperde Google Fonts. Een achtergrondtaak die op `echo` eindigt meldt altijd exit 0, waardoor twee mislukte builds eerst als geslaagd zijn gemeld. De knop is een directe download, zonder e-mail (besluit eigenaar). De link staat straks in een YouTube-beschrijving, dus de pagina moet werken vóórdat de docent het blad heeft nagekeken: `status: 'concept'` toont dat op de pagina en houdt hem op noindex en buiten de sitemap. Er is bewust geen indexpagina `/oefenbladen`.
+**Lesson:** Een slug in een videobeschrijving is een belofte naar buiten: verander hem nooit meer. Na het uploaden alleen `videoUrl` invullen; na het nakijken `status: 'reviewed'`. En: een build is pas geslaagd als het log dat zegt.

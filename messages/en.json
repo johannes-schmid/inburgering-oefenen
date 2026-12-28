@@ -2938,5 +2938,28 @@
     "unit_m": "m",
     "unit_s": "s",
     "bar_title_short": "{pct}% off your subscription"
+  },
+  "oefenbladen": {
+    "home": "Home",
+    "meta_title": "{title} – {onderdeel} practice sheet (PDF)",
+    "overzicht_meta_title": "{title}: {onderdeel} (PDF)",
+    "oefenblad_for": "{onderdeel} practice sheet",
+    "overzicht_for": "{onderdeel} overview",
+    "download": "Download the PDF",
+    "free_note": "Free, {pages} pages. You do not need an account or an email address.",
+    "draft_notice": "The teacher has not checked this sheet yet. Found a mistake? Please <a>let us know</a>.",
+    "cover_alt": "The first page of the sheet: {title}",
+    "video_title": "Practise along with the video",
+    "oefenblad_step1": "Print the sheet, or open it on your phone or tablet.",
+    "oefenblad_step2": "Start the video and do the exercises along with it. Pause whenever you want more time.",
+    "oefenblad_step3": "Check your answers. The explanations are at the back of the sheet and in the video.",
+    "overzicht_step1": "Watch the video. It shows how the exam works, from signing up to your result.",
+    "overzicht_step2": "Print the sheet or save it on your phone.",
+    "overzicht_step3": "Read it again in the week before your exam.",
+    "video_soon": "The video goes online on {datum}.",
+    "next_title": "Do a full {onderdeel} practice exam",
+    "next_text": "Practice exam 1 is free with an account.",
+    "next_button": "Go to the practice exams",
+    "more_title": "More free sheets"
   }
 }

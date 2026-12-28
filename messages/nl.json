@@ -2938,5 +2938,28 @@
     "unit_m": "m",
     "unit_s": "s",
     "bar_title_short": "{pct}% korting op je abonnement"
+  },
+  "oefenbladen": {
+    "home": "Home",
+    "meta_title": "{title} – oefenblad {onderdeel} (pdf)",
+    "overzicht_meta_title": "{title}: {onderdeel} (pdf)",
+    "oefenblad_for": "Oefenblad {onderdeel}",
+    "overzicht_for": "Overzicht {onderdeel}",
+    "download": "Download de pdf",
+    "free_note": "Gratis, {pages} pagina's. Je hebt geen account en geen e-mailadres nodig.",
+    "draft_notice": "De docent heeft dit blad nog niet nagekeken. Zie je een fout? <a>Laat het ons weten</a>.",
+    "cover_alt": "De eerste pagina van het blad: {title}",
+    "video_title": "Oefen samen met de video",
+    "oefenblad_step1": "Print het blad, of open het op je telefoon of tablet.",
+    "oefenblad_step2": "Start de video en maak de opdrachten mee. Zet de video op pauze als je meer tijd wilt.",
+    "oefenblad_step3": "Kijk je antwoorden na. De uitleg staat achterin het blad en in de video.",
+    "overzicht_step1": "Bekijk de video. Je ziet hoe het examen gaat, van aanmelden tot uitslag.",
+    "overzicht_step2": "Print het blad of bewaar het op je telefoon.",
+    "overzicht_step3": "Lees het nog een keer in de week voor je examen.",
+    "video_soon": "De video komt online op {datum}.",
+    "next_title": "Maak een heel oefenexamen {onderdeel}",
+    "next_text": "Oefenexamen 1 is gratis met een account.",
+    "next_button": "Naar de oefenexamens",
+    "more_title": "Meer gratis bladen"
   }
 }

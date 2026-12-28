@@ -223,6 +223,14 @@ export const routing = defineRouting({
       ar: '/المدونة/[slug]',
     },
 
+    /* De PDF-pagina bij een YouTube-video. De slug is in elke taal dezelfde: hij staat in de
+     * videobeschrijving. Er is bewust geen index op `/oefenbladen`. */
+    '/oefenbladen/[slug]': {
+      nl: '/oefenbladen/[slug]',
+      en: '/practice-sheets/[slug]',
+      ar: '/أوراق-التدريب/[slug]',
+    },
+
     // ── De trechter ──────────────────────────────────────────────────────────
     /* `[skill]` is hier een vertáálde parameterwaarde — de enige in dit bestand. De route
      * ontvangt 'reading' of 'القراءة' en rekent die met `parseSkillParam` om naar 'lezen'
