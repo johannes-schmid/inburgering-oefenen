@@ -176,3 +176,55 @@ test.describe('a legacy all-access plan', () => {
     await expect(page).not.toHaveURL(/\/premium|\/login/);
   });
 });
+
+/**
+ * Examenmodus: de score die op de uitslag staat, moet ook in `exam_attempts` staan.
+ *
+ * Tot 28-12 werd de poging afgesloten vóór het laatste cijfer in `gradesRef` stond. De uitslag
+ * toonde dan een percentage en het dashboard bleef leeg. Het nakijken zelf is hier nagebootst:
+ * het gaat om de volgorde van bewaren, niet om het model.
+ */
+test('Schrijven in Examenmodus: the score on the result screen is the score that is saved', async ({ page, context }) => {
+  const session = await mintSession('portal-schrijven-score@test.local', { plan: 'free', modules: [] });
+  await applySession(context, session);
+
+  const API = process.env.SUPABASE_TEST_URL || 'http://127.0.0.1:54421';
+  const key = process.env.SUPABASE_SERVICE_KEY ?? '';
+  const rows = `${API}/rest/v1/exam_attempts?user_id=eq.${session.user.id}`;
+  const headers = { apikey: key, Authorization: `Bearer ${key}` };
+  await fetch(rows, { method: 'DELETE', headers });
+
+  let calls = 0;
+  await page.route('**/api/grade-open', async route => {
+    calls += 1;
+    await new Promise(r => setTimeout(r, 100 * calls));
+    await route.fulfill({
+      json: {
+        status: 'ai_graded', overall: 'Goed.', tips: [], answerText: null, highlights: [],
+        criteria: [{ criterion_key: 'k', score: 3, feedback: null, source: 'ai' }],
+        rubric: { id: 1, version: 1, criteria: [{ key: 'k', label: 'K' }] },
+      },
+    });
+  });
+
+  await page.goto('/nl/oefenexamen/a2/schrijven/1');
+  await page.getByText('Examenmodus', { exact: true }).click();
+  await page.getByRole('button', { name: /Start het examen/ }).click();
+
+  const next = page.getByRole('button', { name: 'Volgende', exact: true });
+  const submit = page.getByRole('button', { name: 'Examen inleveren' });
+  for (;;) {
+    await expect(next.or(submit).first()).toBeVisible();
+    await page.locator('textarea, input[type="text"]').first().fill('Ik kan morgen niet komen.');
+    if (await submit.isVisible()) break;
+    await next.click();
+  }
+  await submit.click();
+  await page.getByRole('button', { name: 'Definitief inleveren' }).click();
+
+  await expect(page.getByLabel('100% van de punten')).toBeVisible();
+  expect(calls).toBeGreaterThan(1);
+  await expect
+    .poll(async () => (await (await fetch(`${rows}&completed_at=not.is.null&select=pct,passed`, { headers })).json()))
+    .toEqual([{ pct: 100, passed: true }]);
+});

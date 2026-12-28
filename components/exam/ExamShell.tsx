@@ -383,8 +383,14 @@ export default function ExamShell({ content, canSeeExplanations, guest = null }:
   useEffect(() => { writtenRef.current = written; }, [written]);
   const spokenRef = useRef(spoken);
   useEffect(() => { spokenRef.current = spoken; }, [spoken]);
+  // Deze ref wordt niet via een effect bijgewerkt maar door `putGrade`, vóór de render. Het afsluiten
+  // van de poging leest hem direct na het laatste cijfer; een effect liep dan nog één render achter,
+  // waardoor de uitslag een percentage toonde en `exam_attempts.pct` leeg bleef.
   const gradesRef = useRef(grades);
-  useEffect(() => { gradesRef.current = grades; }, [grades]);
+  function putGrade(taskId: number, grade: TaskGrade) {
+    gradesRef.current = { ...gradesRef.current, [taskId]: grade };
+    setGrades(gradesRef.current);
+  }
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -954,11 +960,11 @@ export default function ExamShell({ content, canSeeExplanations, guest = null }:
         state: 'error',
         error: 'Log in om je antwoord te laten nakijken.',
       };
-      setGrades(p => ({ ...p, [task.id]: g }));
+      putGrade(task.id, g);
       return g;
     }
 
-    setGrades(p => ({ ...p, [task.id]: { ...EMPTY_GRADE, state: 'grading' } }));
+    putGrade(task.id, { ...EMPTY_GRADE, state: 'grading' });
 
     const submissionId = await createSubmission(uid, attemptRef.current, task);
     if (!submissionId) {
@@ -967,7 +973,7 @@ export default function ExamShell({ content, canSeeExplanations, guest = null }:
         state: 'error',
         error: 'Je antwoord kon niet worden opgeslagen.',
       };
-      setGrades(p => ({ ...p, [task.id]: g }));
+      putGrade(task.id, g);
       return g;
     }
 
@@ -991,7 +997,7 @@ export default function ExamShell({ content, canSeeExplanations, guest = null }:
         highlights: json.highlights ?? [],
         error: null,
       };
-      setGrades(p => ({ ...p, [task.id]: g }));
+      putGrade(task.id, g);
       return g;
     } catch (err) {
       // The submission row survives either way, so the docent still sees the answer and the
@@ -1002,7 +1008,7 @@ export default function ExamShell({ content, canSeeExplanations, guest = null }:
         submissionId,
         error: err instanceof Error ? err.message : 'Nakijken is niet gelukt.',
       };
-      setGrades(p => ({ ...p, [task.id]: g }));
+      putGrade(task.id, g);
       return g;
     }
   }

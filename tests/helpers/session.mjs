@@ -61,10 +61,17 @@ export async function mintSession(email, userMetadata = {}) {
     });
   }
 
-  const res = await fetch(`${API}/auth/v1/token?grant_type=password`, {
+  // Geen wachtwoord-login: de Auth-hook weigert die (alleen het reviewer-account mag erin). Dezelfde
+  // weg als `e2e/tests/helpers/accounts.ts`.
+  const link = await (await fetch(`${API}/auth/v1/admin/generate_link`, {
+    method: 'POST',
+    headers: admin,
+    body: JSON.stringify({ type: 'magiclink', email }),
+  })).json();
+  const res = await fetch(`${API}/auth/v1/verify`, {
     method: 'POST',
     headers: { apikey: ANON, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password: PASSWORD }),
+    body: JSON.stringify({ type: 'magiclink', token_hash: link.hashed_token ?? link.properties?.hashed_token }),
   });
   const session = await res.json();
   if (!session.access_token) {
