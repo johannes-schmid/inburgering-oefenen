@@ -6270,3 +6270,9 @@ Lokaal inloggen als admin: de wachtwoord-hook blokkeert `tests/helpers/session.m
 **Outcome:** SUCCESS
 **What worked / went wrong:** `flex-basis: 260px` in de css verloor van Tailwinds `flex-1` (basis 0), waardoor de knop in het Arabisch over de tekst viel. In het Nederlands zag je dat niet, omdat de woorden daar langer zijn.
 **Lesson:** bekijk een flexrij met een knop ook in het Arabisch op 390 px. En zet de basis in dezelfde laag als `grow`.
+
+## 2026-12-29 — KNM-lessen: 43 uitlegvideo's in plaats van de audiogids
+**Changed:** nieuw `data/leren/videos.ts`, `components/leren/LessonVideo.tsx`, `scripts/knm-content/upload-leren-videos.mjs` en `tests-unit/leren-videos.test.ts`; `SectionContent.tsx` toont de video boven de lestekst; `LerenThemaClient.tsx` haalt geen audio meer op; `LessonAudio.tsx` weg; de kaart en de ov-simulator blijven, zonder audiospeler.
+**Outcome:** SUCCESS (lokaal: tsc, unit tests, build, video speelt op 1440 en 390 px)
+**What worked / went wrong:** De lestekst van thema 3 tot en met 7 had markers voor audiowidgets die nooit bestonden, dus daar stond niets. De video's staan in Storage en niet in de repo; het adres is dat van productie, want de lokale stack heeft ze niet. De oude audiobestanden en -rijen op productie zijn niet verwijderd, alleen niet meer gebruikt. De docent heeft de video's nog niet nagekeken; de eigenaar heeft ze zelf vrijgegeven.
+**Lesson:** Media die een jaar in de browsercache staan, horen een versie in het pad te hebben. En `preload="none"` met een poster houdt een lespagina licht, ook met een video van tien megabyte.

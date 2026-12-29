@@ -688,6 +688,11 @@ Anti-generic guardrails:
   `lesson_narration.word_times`, nooit uit `script`. De plaatjes van die lessen staan in
   `data/lesson-visuals.ts` en de cues `vis-1 … vis-n` wijzen naar hun stappen —
   `tests-unit/narration-cues.test.ts` bewaakt dat zo'n cue een stap heeft die bestaat.
+- **Elk KNM-onderdeel opent met een uitlegvideo, niet met audio** (besluit eigenaar, 29-12). De
+  lijst is `data/leren/videos.ts`, de bestanden staan in de publieke bucket `leren-video` en gaan
+  erheen met `scripts/knm-content/upload-leren-videos.mjs`. Een nieuwe versie van een video krijgt
+  een nieuw `VERSION`-nummer: de browser bewaart de oude een jaar. De docent heeft de video's nog
+  niet nagekeken, dus zet er geen `ValidationChip` bij.
 - **Een luisterfragment van een les is óók een `.txt` in de repo**:
   `scripts/lesson-content/fragments/<lesslug>-<n>.txt`, geschreven door
   `generate-lesson-audio.mjs --export` vóór er één cent aan TTS is uitgegeven. Zelfde reden als bij

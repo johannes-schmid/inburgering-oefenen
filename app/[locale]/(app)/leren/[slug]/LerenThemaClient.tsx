@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { sendGAEvent } from '@next/third-parties/google';
 import { createClient } from '@/lib/supabase/client';
@@ -10,7 +10,6 @@ import BrandLoader from '@/components/BrandLoader';
 import { getThema } from '@/data/leren';
 import type { LerenThema, LerenSection } from '@/data/leren';
 import type { KnmQuestion } from '@/data/questions';
-import type { AudioCue } from '@/lib/leren-audio-cues';
 
 type View = 'overview' | 'section' | 'quiz';
 
@@ -33,8 +32,7 @@ export default function LerenThemaClient({ locale, slug }: { locale: string; slu
   const [loading, setLoading] = useState(true);
   const [email, setEmail] = useState('');
   const [userId, setUserId] = useState('');
-  // Sections with audio data overlaid from DB
-  const [sections, setSections] = useState<LerenSection[]>(thema?.sections ?? []);
+  const sections: LerenSection[] = thema?.sections ?? [];
 
   /**
    * The highest section index this user has ever opened, as stored.
@@ -46,22 +44,6 @@ export default function LerenThemaClient({ locale, slug }: { locale: string; slu
    * number is the failure to avoid, and the guard below only writes on a strict increase.
    */
   const maxSectionRef = useRef(0);
-
-  // Fetch audio data from DB and merge into static sections
-  const fetchAudioData = useCallback(async () => {
-    if (!thema) return;
-    const { data } = await supabase
-      .from('leren_content')
-      .select('anchor, audio_url, audio_cues')
-      .eq('theme_id', thema.id)
-      .not('audio_url', 'is', null);
-    if (!data?.length) return;
-    const audioMap = new Map(data.map(r => [r.anchor, { audioUrl: r.audio_url, audioCues: r.audio_cues as AudioCue[] }]));
-    setSections(thema.sections.map(s => {
-      const a = audioMap.get(s.id);
-      return a ? { ...s, ...a } : s;
-    }));
-  }, [thema]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [view, setView] = useState<View>('overview');
   const [sectionIdx, setSectionIdx] = useState(0);
@@ -93,7 +75,6 @@ export default function LerenThemaClient({ locale, slug }: { locale: string; slu
       if (raw) {
         JSON.parse(raw);
         setLoading(false);
-        fetchAudioData();
         return;
       }
     } catch {}
@@ -104,7 +85,6 @@ export default function LerenThemaClient({ locale, slug }: { locale: string; slu
       setEmail(s.user.email ?? '');
       setUserId(s.user.id);
       setLoading(false);
-      fetchAudioData();
     });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -361,11 +341,6 @@ function SectionView({ thema, sections, sectionIdx, onBack, onGoToSection, onSta
   const total = sections.length;
   const touchStartX = useRef<number | null>(null);
 
-  // Stop any playing audio whenever the visible section changes
-  useEffect(() => {
-    document.querySelectorAll<HTMLAudioElement>('audio').forEach(a => { a.pause(); });
-  }, [current]);
-
   // Sync when parent changes sectionIdx (e.g. overview click)
   useEffect(() => { setCurrent(sectionIdx); }, [sectionIdx]);
 
@@ -418,7 +393,7 @@ function SectionView({ thema, sections, sectionIdx, onBack, onGoToSection, onSta
 
       {/* Section content — height adapts to current section */}
       <div key={section.id} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-        <SectionContent section={section} />
+        <SectionContent themaId={thema.id} section={section} />
       </div>
 
       {/* Navigation — fixed to viewport bottom, above mobile tab bar */}

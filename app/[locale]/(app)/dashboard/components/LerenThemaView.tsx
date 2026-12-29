@@ -450,7 +450,7 @@ function SectionView({ thema, sections, sectionIdx, onBack, onGoToSection, onSta
           <CarouselContent className="items-start">
             {sections.map((sec) => (
               <CarouselItem key={sec.id}>
-                <SectionContent section={sec} />
+                <SectionContent themaId={thema.id} section={sec} />
               </CarouselItem>
             ))}
           </CarouselContent>

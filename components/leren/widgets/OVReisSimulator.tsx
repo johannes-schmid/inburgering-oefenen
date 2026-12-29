@@ -312,8 +312,8 @@ export default function OVReisSimulator({ audioUrl, audioCues }: { audioUrl?: st
           </p>
         </div>
 
-        {/* Audio player */}
-        <div className="px-4 pt-3 pb-3" style={{ borderBottom: '1px solid var(--color-outline-variant)', opacity: audioUrl ? 1 : 0.55 }}>
+        {/* De audiospeler: alleen als de sectie nog audio meekrijgt; de uitleg staat in de video. */}
+        {audioUrl && <div className="px-4 pt-3 pb-3" style={{ borderBottom: '1px solid var(--color-outline-variant)', opacity: audioUrl ? 1 : 0.55 }}>
           <div className="flex items-center gap-3 mb-2">
             <button
               onClick={togglePlay}
@@ -362,7 +362,7 @@ export default function OVReisSimulator({ audioUrl, audioCues }: { audioUrl?: st
                 </p>
             }
           </div>
-        </div>
+        </div>}
 
         <div className="p-5 flex flex-col gap-4">
 

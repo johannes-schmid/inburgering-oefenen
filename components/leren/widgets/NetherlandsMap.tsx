@@ -64,16 +64,10 @@ export default function NetherlandsMap({ audioUrl, audioCues }: { audioUrl?: str
   const [duration, setDuration] = useState(0);
   const progressBarRef = useRef<HTMLDivElement>(null);
 
-  // Prefer DB-sourced cues (via props); fall back to static file for local dev
   useEffect(() => {
     if (audioCues && audioCues.length > 0) {
       cuesRef.current = audioCues;
       setAudioReady(true);
-    } else {
-      fetch('/audio/leren/thema1-kaart-cues.json')
-        .then((r) => r.json())
-        .then((data: AudioCue[]) => { cuesRef.current = data; setAudioReady(true); })
-        .catch(() => {});
     }
   }, [audioCues]);
 
@@ -163,14 +157,16 @@ export default function NetherlandsMap({ audioUrl, audioCues }: { audioUrl?: str
         }
       `}</style>
 
-      <audio
-        ref={audioRef}
-        src={audioUrl ?? '/audio/leren/thema1-kaart.mp3'}
-        preload="metadata"
-        onTimeUpdate={handleTimeUpdate}
-        onLoadedMetadata={() => setDuration(audioRef.current?.duration ?? 0)}
-        onEnded={() => { setPlaying(false); setActive(null); setActiveCity(null); setSubtitle(''); setProgress(0); }}
-      />
+      {audioUrl && (
+        <audio
+          ref={audioRef}
+          src={audioUrl}
+          preload="metadata"
+          onTimeUpdate={handleTimeUpdate}
+          onLoadedMetadata={() => setDuration(audioRef.current?.duration ?? 0)}
+          onEnded={() => { setPlaying(false); setActive(null); setActiveCity(null); setSubtitle(''); setProgress(0); }}
+        />
+      )}
 
       <div className="rounded-3xl overflow-hidden bg-white shadow-sm mb-5">
         {/* Header */}
@@ -184,7 +180,7 @@ export default function NetherlandsMap({ audioUrl, audioCues }: { audioUrl?: str
         </div>
 
         {/* Audio player */}
-        {audioReady && (
+        {audioUrl && audioReady && (
           <div className="px-4 pt-3 pb-3" style={{ borderBottom: '1px solid var(--color-outline-variant)' }}>
             <div className="flex items-center gap-3 mb-2">
               <button

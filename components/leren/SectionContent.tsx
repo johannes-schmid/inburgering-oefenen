@@ -2,7 +2,7 @@
 
 import StepTimeline from './StepTimeline';
 import NetherlandsMap from './widgets/NetherlandsMap';
-import LessonAudio from './widgets/LessonAudio';
+import LessonVideo from './LessonVideo';
 import TradeRoutesMap from './widgets/TradeRoutesMap';
 import ColoniesMap from './widgets/ColoniesMap';
 import WaterDefense from './widgets/WaterDefense';
@@ -16,6 +16,7 @@ import OpstalInboedel from './widgets/OpstalInboedel';
 import Meterkast from './widgets/Meterkast';
 import Sorteerspel from './widgets/Sorteerspel';
 import type { LerenSection } from '@/data/leren/types';
+import { lessonVideo } from '@/data/leren/videos';
 import type { AudioCue } from '@/lib/leren-audio-cues';
 import type React from 'react';
 
@@ -24,7 +25,6 @@ const MARKER_RE = /<!--\s*(STEP_TIMELINE|WIDGET):([\w-]+)\s*-->/g;
 type WidgetProps = { audioUrl?: string; audioCues?: AudioCue[] };
 const WIDGETS: Record<string, React.ComponentType<WidgetProps>> = {
   'netherlands-map': NetherlandsMap,
-  'lesson-audio': LessonAudio,
   'trade-routes-map': TradeRoutesMap,
   'colonies-map': ColoniesMap,
   'water-defense': WaterDefense,
@@ -39,7 +39,25 @@ const WIDGETS: Record<string, React.ComponentType<WidgetProps>> = {
   'sorteerspel': Sorteerspel,
 };
 
-export default function SectionContent({ section }: { section: LerenSection }) {
+/**
+ * De inhoud van één KNM-onderdeel: eerst de video met de uitleg, dan de lestekst.
+ *
+ * De video vervangt de ingesproken audiogids. De markers `lesson-audio` en `les-themaN-…` staan
+ * nog in de gegenereerde lestekst en leveren daarom bewust niets op; de widgets waar je zelf iets
+ * mee doet (de kaart, het reizen met het ov) blijven, zonder hun oude audio.
+ */
+export default function SectionContent({ themaId, section }: { themaId: number; section: LerenSection }) {
+  const video = lessonVideo(themaId, section.id);
+
+  return (
+    <>
+      {video && <LessonVideo key={video.src} video={video} title={section.title} />}
+      <SectionBody section={section} />
+    </>
+  );
+}
+
+function SectionBody({ section }: { section: LerenSection }) {
   const hasMarkers = MARKER_RE.test(section.contentHtml);
   MARKER_RE.lastIndex = 0;
 
@@ -90,8 +108,10 @@ export default function SectionContent({ section }: { section: LerenSection }) {
           const data = section.stepTimelines?.[part.id];
           return data ? <StepTimeline key={i} {...data} /> : null;
         }
+        /* Bij het water hing de provinciekaart alleen als beeld bij de audio. */
+        if (section.id === 'water' && part.id === 'netherlands-map') return null;
         const Widget = WIDGETS[part.id];
-        return Widget ? <Widget key={i} audioUrl={section.audioUrl} audioCues={section.audioCues} /> : null;
+        return Widget ? <Widget key={i} /> : null;
       })}
     </div>
   );
