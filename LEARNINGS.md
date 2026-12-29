@@ -6264,3 +6264,9 @@ Lokaal inloggen als admin: de wachtwoord-hook blokkeert `tests/helpers/session.m
 **Outcome:** SUCCESS (lokaal: tsc, 941 unit tests, build; de regressietest faalt op de oude code en slaagt op de nieuwe). De backfill is alleen lokaal gedraaid, niet op productie.
 **What worked / went wrong:** Een klant meldde een leeg gemiddelde bij Schrijven. `submitExam` las `gradesRef` direct na het laatste cijfer, vóór React had gerenderd, dus de laatste opdracht stond nog op `grading` en `pct` werd `null`. De uitslag leest de state en toonde de score wel. Vijf andere tests in `portal.spec.js` falen ook op de oude code.
 **Lesson:** Een ref die via `useEffect` een state volgt, loopt na een `await` één render achter. Leest code hem direct na de setter, werk dan eerst de ref bij en daarna de state.
+
+## 2026-12-29 — Zeven nieuwe oefenbladen, en KNM als blad zonder niveau
+**Changed:** zeven bladen in `data/oefenbladen.ts` met pdf en voorblad in `public/oefenbladen/`; `level` mag `null` zijn (KNM) in `app/[locale]/(main)/oefenbladen/[slug]/page.tsx`; de kaart "Maak een heel oefenexamen" breekt nu goed af op een telefoon.
+**Outcome:** SUCCESS
+**What worked / went wrong:** `flex-basis: 260px` in de css verloor van Tailwinds `flex-1` (basis 0), waardoor de knop in het Arabisch over de tekst viel. In het Nederlands zag je dat niet, omdat de woorden daar langer zijn.
+**Lesson:** bekijk een flexrij met een knop ook in het Arabisch op 390 px. En zet de basis in dezelfde laag als `grow`.

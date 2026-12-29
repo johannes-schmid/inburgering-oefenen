@@ -22,6 +22,10 @@ describe('oefenbladen', () => {
     }
   });
 
+  it('heeft een niveau, behalve bij KNM', () => {
+    for (const b of OEFENBLADEN) expect(b.level === null, b.slug).toBe(b.skill === 'knm');
+  });
+
   /* De slug staat in de videobeschrijving en blijft dus in elke taal dezelfde. */
   it('vertaalt het segment en niet de slug', () => {
     expect(translateDutchPath('oefenbladen/luisteren-b1-mening', 'en')).toBe('practice-sheets/luisteren-b1-mening');

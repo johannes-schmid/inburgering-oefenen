@@ -23,7 +23,6 @@
   .g-blad-straks { margin: 0; justify-self: start; padding: 24px 28px; border-radius: var(--r-lg); background: #fff; font-family: var(--font-headline); font-weight: 700; color: var(--navy); }
 
   .g-blad-verder { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 24px; padding: 28px; border-radius: var(--r-lg); background: #fff; }
-  .g-blad-verder > div { flex-basis: 260px; }
   .g-blad-meer { display: grid; gap: 12px; }
   @media (min-width: 760px) { .g-blad-meer { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 }
