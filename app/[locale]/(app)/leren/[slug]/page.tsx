@@ -23,7 +23,7 @@ export const metadata: Metadata = {
  * sidebar's old 248px width. Exactly the duplication CLAUDE.md records the shell existing to
  * prevent, and it had already drifted. The server half is now this file — the session and the
  * module menu, neither of which a client component can read — and the lesson itself stays
- * client-side for its audio, quiz and XP writes.
+ * client-side for its quiz and XP writes.
  */
 export default async function LerenThemaPage({
   params,

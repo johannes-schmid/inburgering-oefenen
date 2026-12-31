@@ -1,9 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { AudioCue } from '@/lib/leren-audio-cues';
-import { useLessonAudio } from './useLessonAudio';
-import LessonPlayerBar, { LessonHeader } from './LessonPlayerBar';
+import LessonCard from './LessonCard';
 
 type Sector = 'sociaal' | 'vrij';
 type Relatie = 'huwelijk' | 'partnerschap';
@@ -34,24 +32,22 @@ const RELATIES: Record<Relatie, { label: string; icon: string; jawoord: string; 
   },
 };
 
-export default function WoonChoice({ audioUrl, audioCues }: { audioUrl?: string; audioCues?: AudioCue[] }) {
-  const engine = useLessonAudio(audioUrl, audioCues, '/audio/leren/thema2-woonwens');
+export default function WoonChoice() {
   const [sectorClick, setSectorClick] = useState<Sector | null>(null);
   const [relatieClick, setRelatieClick] = useState<Relatie | null>(null);
 
-  const sector = (sectorClick ?? engine.state.sector ?? null) as Sector | null;
-  const relatie = (relatieClick ?? engine.state.relatie ?? null) as Relatie | null;
+  const sector = sectorClick;
+  const relatie = relatieClick;
 
   return (
-    <div className="rounded-3xl overflow-hidden bg-white shadow-sm mb-5">
-      <LessonHeader title="Huren of kopen — sociaal of vrij?" />
-      {engine.ready && <LessonPlayerBar engine={engine} hint="De huursectoren, trouwen en geregistreerd partnerschap" />}
-      <audio {...engine.audioProps} />
+    <LessonCard
+      title="Huren of kopen — sociaal of vrij?"
+    >
 
       <div className="p-5 flex flex-col gap-5">
         {/* Sociale vs vrije huursector */}
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-widest mb-2.5" style={{ color: 'var(--color-on-surface-variant)' }}>
+          <p className="text-xs font-bold mb-2.5" style={{ color: 'var(--color-on-surface-variant)' }}>
             Twee soorten huur — klik om te vergelijken
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -63,7 +59,7 @@ export default function WoonChoice({ audioUrl, audioCues }: { audioUrl?: string;
                   key={key}
                   type="button"
                   onClick={() => setSectorClick(active ? null : key)}
-                  className="text-left rounded-2xl p-4 transition-all active:scale-[0.99]"
+                  className="text-left rounded-2xl p-4 transition-[background-color,border-color,color,box-shadow,transform,opacity] active:scale-[0.99]"
                   style={{
                     background: active ? s.color : 'var(--color-surface-container-low)',
                     border: `1.5px solid ${active ? s.color : 'transparent'}`,
@@ -86,16 +82,16 @@ export default function WoonChoice({ audioUrl, audioCues }: { audioUrl?: string;
             })}
           </div>
           {sector && (
-            <div className="mt-2.5 rounded-xl p-3 flex gap-2" style={{ background: '#fffbeb', border: '1px solid #fde68a' }}>
-              <span className="material-symbols-outlined shrink-0 mt-0.5" style={{ color: '#f59e0b', fontSize: 15 }}>lightbulb</span>
-              <p className="text-[11px] leading-relaxed" style={{ color: '#78350f' }}>{SECTORS[sector].tip}</p>
+            <div className="mt-2.5 rounded-xl p-3 flex gap-2" style={{ background: '#fcecdd', border: '1px solid #ffcfb0' }}>
+              <span className="material-symbols-outlined shrink-0 mt-0.5" style={{ color: '#a24000', fontSize: 15 }}>lightbulb</span>
+              <p className="text-xs leading-relaxed" style={{ color: '#a24000' }}>{SECTORS[sector].tip}</p>
             </div>
           )}
         </div>
 
         {/* Huwelijk vs partnerschap */}
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-widest mb-2.5" style={{ color: 'var(--color-on-surface-variant)' }}>
+          <p className="text-xs font-bold mb-2.5" style={{ color: 'var(--color-on-surface-variant)' }}>
             Een relatie vastleggen — twee opties
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -107,7 +103,7 @@ export default function WoonChoice({ audioUrl, audioCues }: { audioUrl?: string;
                   key={key}
                   type="button"
                   onClick={() => setRelatieClick(active ? null : key)}
-                  className="text-left rounded-2xl p-4 transition-all active:scale-[0.99]"
+                  className="text-left rounded-2xl p-4 transition-[background-color,border-color,color,box-shadow,transform,opacity] active:scale-[0.99]"
                   style={{
                     background: active ? 'var(--color-primary)' : 'var(--color-surface-container-low)',
                     border: `1.5px solid ${active ? 'var(--color-primary)' : 'transparent'}`,
@@ -120,11 +116,11 @@ export default function WoonChoice({ audioUrl, audioCues }: { audioUrl?: string;
                   </div>
                   <div className="space-y-2">
                     <div>
-                      <p className="text-[9px] font-bold uppercase tracking-wider mb-0.5" style={{ color: active ? 'rgba(255,255,255,0.6)' : 'var(--color-on-surface-variant)' }}>Ja-woord</p>
+                      <p className="text-xs font-bold mb-0.5" style={{ color: active ? 'rgba(255,255,255,0.6)' : 'var(--color-on-surface-variant)' }}>Ja-woord</p>
                       <p className="text-xs leading-relaxed" style={{ color: active ? 'rgba(255,255,255,0.92)' : 'var(--color-on-surface-variant)' }}>{r.jawoord}</p>
                     </div>
                     <div>
-                      <p className="text-[9px] font-bold uppercase tracking-wider mb-0.5" style={{ color: active ? 'rgba(255,255,255,0.6)' : 'var(--color-on-surface-variant)' }}>Bij scheiding</p>
+                      <p className="text-xs font-bold mb-0.5" style={{ color: active ? 'rgba(255,255,255,0.6)' : 'var(--color-on-surface-variant)' }}>Bij scheiding</p>
                       <p className="text-xs leading-relaxed" style={{ color: active ? 'rgba(255,255,255,0.92)' : 'var(--color-on-surface-variant)' }}>{r.rechter}</p>
                     </div>
                   </div>
@@ -135,13 +131,13 @@ export default function WoonChoice({ audioUrl, audioCues }: { audioUrl?: string;
         </div>
 
         {/* Exam tip */}
-        <div className="rounded-xl p-3 flex gap-2" style={{ background: '#eff6ff', border: '1px solid #bfdbfe' }}>
-          <span className="material-symbols-outlined shrink-0 mt-0.5" style={{ color: '#2563eb', fontSize: 16 }}>school</span>
-          <p className="text-[11px] leading-relaxed" style={{ color: '#1e3a8a' }}>
+        <div className="rounded-xl p-3 flex gap-2" style={{ background: '#eef2f8', border: '1px solid #9db8ff' }}>
+          <span className="material-symbols-outlined shrink-0 mt-0.5" style={{ color: '#1d428a', fontSize: 16 }}>school</span>
+          <p className="text-xs leading-relaxed" style={{ color: '#1d428a' }}>
             <strong>Examentip:</strong> onthoud twee verschillen — <strong>ja-woord</strong> (wel bij huwelijk, niet bij partnerschap) en de <strong>rechter</strong> bij scheiding (altijd bij huwelijk, alleen bij kinderen onder 18 bij partnerschap).
           </p>
         </div>
       </div>
-    </div>
+    </LessonCard>
   );
 }

@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
-import type { AudioCue } from '@/lib/leren-audio-cues';
+import { useState } from 'react';
+import LessonCard from './LessonCard';
 
 // ── data ─────────────────────────────────────────────────────────────────────
 
@@ -103,61 +103,9 @@ const EVENTS: TimelineEvent[] = [
 
 // ── component ─────────────────────────────────────────────────────────────────
 
-export default function WW2Timeline({ audioUrl, audioCues }: { audioUrl?: string; audioCues?: AudioCue[] }) {
+export default function WW2Timeline() {
   const [active, setActive] = useState<EventId | null>(null);
   const [revealed, setRevealed] = useState<Set<EventId>>(new Set());
-  const [playing, setPlaying] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const [subtitle, setSubtitle] = useState('');
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const progressBarRef = useRef<HTMLDivElement | null>(null);
-
-  // Drive widget from audio cues
-  useEffect(() => {
-    if (!audioRef.current || !audioCues?.length) return;
-    const audio = audioRef.current;
-
-    function onTimeUpdate() {
-      const t = audio.currentTime;
-      setProgress(duration > 0 ? t / duration : 0);
-
-      // Find most recent cue at or before current time
-      const active = [...(audioCues ?? [])].reverse().find(c => c.time <= t);
-      if (!active) return;
-      if (active.subtitle !== undefined) setSubtitle(active.subtitle);
-      if (active.ww2event !== undefined) {
-        if (active.ww2event) {
-          setActive(active.ww2event as EventId);
-          setRevealed(prev => new Set(prev).add(active.ww2event as EventId));
-        } else {
-          setActive(null);
-        }
-      }
-    }
-
-    audio.addEventListener('timeupdate', onTimeUpdate);
-    return () => audio.removeEventListener('timeupdate', onTimeUpdate);
-  }, [audioCues, duration]);
-
-  function togglePlay() {
-    if (!audioRef.current) return;
-    if (playing) { audioRef.current.pause(); setPlaying(false); }
-    else { audioRef.current.play(); setPlaying(true); }
-  }
-
-  function seekTo(e: React.MouseEvent<HTMLDivElement>) {
-    if (!audioRef.current || !progressBarRef.current || !duration) return;
-    const rect = progressBarRef.current.getBoundingClientRect();
-    const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    audioRef.current.currentTime = pct * duration;
-  }
-
-  function formatTime(s: number) {
-    if (!isFinite(s) || s === 0) return '0:00';
-    const m = Math.floor(s / 60);
-    return `${m}:${Math.floor(s % 60).toString().padStart(2, '0')}`;
-  }
 
   function handleSelect(id: EventId) {
     setActive(active === id ? null : id);
@@ -166,6 +114,20 @@ export default function WW2Timeline({ audioUrl, audioCues }: { audioUrl?: string
 
   const activeEvent = active ? EVENTS.find((e) => e.id === active) : null;
   const progressPct = Math.round((revealed.size / EVENTS.length) * 100);
+
+  const seenMeter = (
+    <div className="mt-3 flex items-center gap-3">
+      <div className="flex-1 rounded-full h-1.5 overflow-hidden" style={{ background: 'var(--color-surface-container)' }}>
+        <div
+          className="h-full rounded-full"
+          style={{ width: `${progressPct}%`, background: 'var(--color-primary)', transition: 'width 0.4s cubic-bezier(.4,0,.2,1)' }}
+        />
+      </div>
+      <span className="text-xs font-semibold tabular-nums shrink-0" style={{ color: 'var(--color-on-surface-variant)' }}>
+        {revealed.size}/{EVENTS.length} bekeken
+      </span>
+    </div>
+  );
 
   return (
     <>
@@ -184,101 +146,10 @@ export default function WW2Timeline({ audioUrl, audioCues }: { audioUrl?: string
         }
       `}</style>
 
-      {audioUrl && (
-        <audio
-          ref={audioRef}
-          src={audioUrl}
-          preload="metadata"
-          onLoadedMetadata={() => setDuration(audioRef.current?.duration ?? 0)}
-          onEnded={() => { setPlaying(false); setSubtitle(''); setProgress(0); }}
-        />
-      )}
-
-      <div className="rounded-3xl overflow-hidden bg-white shadow-sm mb-5">
-
-        {/* Header */}
-        <div className="px-5 pt-5 pb-3 border-b" style={{ borderColor: 'var(--color-outline-variant)' }}>
-          <p className="text-[10px] font-bold uppercase tracking-widest mb-0.5" style={{ color: 'var(--color-primary)' }}>
-            Interactieve les
-          </p>
-          <p className="text-sm font-bold" style={{ color: 'var(--color-on-surface)' }}>
-            De Tweede Wereldoorlog in Nederland — klik op een gebeurtenis
-          </p>
-
-          {/* Progress bar (events seen) */}
-          <div className="mt-3 flex items-center gap-3">
-            <div className="flex-1 rounded-full h-1.5 overflow-hidden" style={{ background: 'var(--color-surface-container)' }}>
-              <div
-                className="h-full rounded-full"
-                style={{
-                  width: `${progressPct}%`,
-                  background: 'var(--color-primary)',
-                  transition: 'width 0.4s cubic-bezier(.4,0,.2,1)',
-                }}
-              />
-            </div>
-            <span className="text-[10px] font-semibold tabular-nums shrink-0" style={{ color: 'var(--color-on-surface-variant)' }}>
-              {revealed.size}/{EVENTS.length} bekeken
-            </span>
-          </div>
-        </div>
-
-        {/* Audio player — right under header, before body */}
-        {audioUrl && (
-          <div className="px-4 pt-3 pb-3" style={{ borderBottom: '1px solid var(--color-outline-variant)', opacity: 1 }}>
-            <div className="flex items-center gap-3 mb-2">
-              <button
-                type="button"
-                onClick={togglePlay}
-                className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center transition-all"
-                style={{
-                  background: playing ? '#fe762c' : 'transparent',
-                  border: playing ? 'none' : '2px solid #fe762c',
-                  color: playing ? '#fff' : '#fe762c',
-                }}
-                aria-label={playing ? 'Pauzeer' : 'Speel les af'}
-              >
-                <span className="material-symbols-outlined" style={{ fontSize: 18, fontVariationSettings: "'FILL' 1" }}>
-                  {playing ? 'pause' : 'play_arrow'}
-                </span>
-              </button>
-              <div className="flex-1 min-w-0">
-                <p className="text-xs font-semibold leading-none mb-0.5" style={{ color: 'var(--color-on-surface)' }}>
-                  {playing ? 'Speelt...' : 'Luister naar de les'}
-                </p>
-                <p className="text-[10px]" style={{ color: 'var(--color-on-surface-variant)' }}>
-                  Druk op afspelen om de les te beluisteren
-                </p>
-              </div>
-              <span className="text-[11px] tabular-nums shrink-0" style={{ color: 'var(--color-on-surface-variant)' }}>
-                {formatTime(duration)}
-              </span>
-            </div>
-            <div
-              ref={progressBarRef}
-              onClick={seekTo}
-              className="w-full h-1.5 rounded-full cursor-pointer mb-2"
-              style={{ background: 'var(--color-outline-variant)' }}
-            >
-              <div
-                className="h-full rounded-full"
-                style={{ width: `${progress * 100}%`, background: '#fe762c', transition: 'width 0.1s linear' }}
-              />
-            </div>
-            <div
-              className="min-h-[36px] flex items-center px-3 py-2 rounded-xl transition-all"
-              style={{ background: subtitle ? 'var(--color-surface-container-low)' : 'transparent' }}
-            >
-              {subtitle ? (
-                <p className="text-xs leading-relaxed" style={{ color: 'var(--color-on-surface)' }}>{subtitle}</p>
-              ) : (
-                <p className="text-xs" style={{ color: 'var(--color-on-surface-variant)' }}>
-                  Druk op afspelen om de les te beluisteren
-                </p>
-              )}
-            </div>
-          </div>
-        )}
+      <LessonCard
+        title="De Tweede Wereldoorlog in Nederland — klik op een gebeurtenis"
+        headerExtra={seenMeter}
+      >
 
         {/* Body */}
         <div className="ww2-body">
@@ -304,7 +175,7 @@ export default function WW2Timeline({ audioUrl, audioCues }: { audioUrl?: string
                     aria-pressed={isActive}
                   >
                     <div
-                      className="relative flex items-start gap-3 px-3 py-2.5 rounded-2xl transition-all duration-150 active:scale-[0.98]"
+                      className="relative flex items-start gap-3 px-3 py-2.5 rounded-2xl transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150 active:scale-[0.98]"
                       style={{
                         background: isActive
                           ? ev.color
@@ -340,7 +211,7 @@ export default function WW2Timeline({ audioUrl, audioCues }: { audioUrl?: string
                       {/* Text */}
                       <div className="min-w-0">
                         <p
-                          className="text-[9px] font-bold uppercase tracking-widest leading-none mb-0.5"
+                          className="text-xs font-bold leading-none mb-0.5"
                           style={{ color: isActive ? 'rgba(255,255,255,0.6)' : 'var(--color-on-surface-variant)', transition: 'color 0.2s' }}
                         >
                           {ev.date}
@@ -391,7 +262,7 @@ export default function WW2Timeline({ audioUrl, audioCues }: { audioUrl?: string
                       {activeEvent.icon}
                     </span>
                     <div>
-                      <p className="text-[9px] font-bold uppercase tracking-widest" style={{ color: 'rgba(255,255,255,0.6)' }}>
+                      <p className="text-xs font-bold" style={{ color: 'rgba(255,255,255,0.6)' }}>
                         {activeEvent.date}
                       </p>
                       <p className="text-sm font-bold text-white leading-tight">
@@ -406,11 +277,11 @@ export default function WW2Timeline({ audioUrl, audioCues }: { audioUrl?: string
 
                 {/* Exam tip */}
                 {activeEvent.tip && (
-                  <div className="rounded-xl p-3 flex gap-2" style={{ background: '#fffbeb', border: '1px solid #fde68a' }}>
-                    <span className="material-symbols-outlined shrink-0 mt-0.5" style={{ color: '#f59e0b', fontSize: 15 }}>
+                  <div className="rounded-xl p-3 flex gap-2" style={{ background: '#fcecdd', border: '1px solid #ffcfb0' }}>
+                    <span className="material-symbols-outlined shrink-0 mt-0.5" style={{ color: '#a24000', fontSize: 15 }}>
                       lightbulb
                     </span>
-                    <p className="text-[11px] leading-relaxed" style={{ color: '#78350f' }}>
+                    <p className="text-xs leading-relaxed" style={{ color: '#a24000' }}>
                       {activeEvent.tip}
                     </p>
                   </div>
@@ -428,7 +299,7 @@ export default function WW2Timeline({ audioUrl, audioCues }: { audioUrl?: string
                           <button
                             type="button"
                             onClick={() => handleSelect(prev.id)}
-                            className="flex-1 flex items-center gap-1.5 px-3 py-2 rounded-xl text-[11px] font-semibold transition-all active:scale-95 text-left"
+                            className="flex-1 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-[background-color,border-color,color,box-shadow,transform,opacity] active:scale-95 text-left"
                             style={{ background: 'var(--color-surface-container)', color: 'var(--color-on-surface)' }}
                           >
                             <span className="material-symbols-outlined" style={{ fontSize: 13 }}>arrow_back</span>
@@ -439,7 +310,7 @@ export default function WW2Timeline({ audioUrl, audioCues }: { audioUrl?: string
                           <button
                             type="button"
                             onClick={() => handleSelect(next.id)}
-                            className="flex-1 flex items-center gap-1.5 px-3 py-2 rounded-xl text-[11px] font-semibold transition-all active:scale-95 justify-end text-right"
+                            className="flex-1 flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold transition-[background-color,border-color,color,box-shadow,transform,opacity] active:scale-95 justify-end text-right"
                             style={{ background: 'var(--color-surface-container)', color: 'var(--color-on-surface)' }}
                           >
                             <span className="truncate">{next.title}</span>
@@ -453,11 +324,11 @@ export default function WW2Timeline({ audioUrl, audioCues }: { audioUrl?: string
 
                 {/* Completion badge */}
                 {revealed.size === EVENTS.length && (
-                  <div className="rounded-xl p-3 flex gap-2 items-center" style={{ background: '#f0fdf4', border: '1px solid #bbf7d0' }}>
-                    <span className="material-symbols-outlined shrink-0" style={{ color: '#16a34a', fontSize: 18, fontVariationSettings: "'FILL' 1" }}>
+                  <div className="rounded-xl p-3 flex gap-2 items-center" style={{ background: '#e2f1e9', border: '1px solid #bfe0cf' }}>
+                    <span className="material-symbols-outlined shrink-0" style={{ color: '#2b7a5c', fontSize: 18, fontVariationSettings: "'FILL' 1" }}>
                       check_circle
                     </span>
-                    <p className="text-[11px] font-semibold" style={{ color: '#15803d' }}>
+                    <p className="text-xs font-semibold" style={{ color: '#2b7a5c' }}>
                       Je hebt alle gebeurtenissen bekeken. Goed gedaan!
                     </p>
                   </div>
@@ -474,7 +345,7 @@ export default function WW2Timeline({ audioUrl, audioCues }: { audioUrl?: string
           </div>
         </div>
 
-      </div>
+      </LessonCard>
     </>
   );
 }

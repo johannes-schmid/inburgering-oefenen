@@ -1,118 +1,49 @@
 'use client';
 
 import StepTimeline from './StepTimeline';
-import NetherlandsMap from './widgets/NetherlandsMap';
 import LessonVideo from './LessonVideo';
-import TradeRoutesMap from './widgets/TradeRoutesMap';
-import ColoniesMap from './widgets/ColoniesMap';
-import WaterDefense from './widgets/WaterDefense';
-import OVReisSimulator from './widgets/OVReisSimulator';
-import WW2Timeline from './widgets/WW2Timeline';
-import NieuweNederlanders from './widgets/NieuweNederlanders';
-import WoonChoice from './widgets/WoonChoice';
-import HuisVinden from './widgets/HuisVinden';
-import Huurcontract from './widgets/Huurcontract';
-import OpstalInboedel from './widgets/OpstalInboedel';
-import Meterkast from './widgets/Meterkast';
-import Sorteerspel from './widgets/Sorteerspel';
+import ExamSummary from './samenvatting/ExamSummary';
 import type { LerenSection } from '@/data/leren/types';
+import { lessonSummary } from '@/data/leren/samenvatting';
 import { lessonVideo } from '@/data/leren/videos';
-import type { AudioCue } from '@/lib/leren-audio-cues';
-import type React from 'react';
 
 const MARKER_RE = /<!--\s*(STEP_TIMELINE|WIDGET):([\w-]+)\s*-->/g;
 
-type WidgetProps = { audioUrl?: string; audioCues?: AudioCue[] };
-const WIDGETS: Record<string, React.ComponentType<WidgetProps>> = {
-  'netherlands-map': NetherlandsMap,
-  'trade-routes-map': TradeRoutesMap,
-  'colonies-map': ColoniesMap,
-  'water-defense': WaterDefense,
-  'ov-reis': OVReisSimulator,
-  'ww2-timeline': WW2Timeline,
-  'nieuwe-nederlanders': NieuweNederlanders,
-  'woon-choice': WoonChoice,
-  'huis-vinden': HuisVinden,
-  'huurcontract': Huurcontract,
-  'opstal-inboedel': OpstalInboedel,
-  'meterkast': Meterkast,
-  'sorteerspel': Sorteerspel,
-};
-
 /**
- * De inhoud van één KNM-onderdeel: eerst de video met de uitleg, dan de lestekst.
+ * De inhoud van één KNM-onderdeel: de video met de uitleg, de lestekst, en als afsluiting de
+ * samenvatting voor het examen.
  *
- * De video vervangt de ingesproken audiogids. De markers `lesson-audio` en `les-themaN-…` staan
- * nog in de gegenereerde lestekst en leveren daarom bewust niets op; de widgets waar je zelf iets
- * mee doet (de kaart, het reizen met het ov) blijven, zonder hun oude audio.
+ * Video en samenvatting hangen aan (thema, onderdeel) en niet aan een marker in de tekst: thema 2
+ * heeft geen `WIDGET`-markers en zou anders stil zonder samenvatting blijven. De `WIDGET`-markers
+ * die nog in de gegenereerde lestekst staan leveren daarom bewust niets op.
  */
 export default function SectionContent({ themaId, section }: { themaId: number; section: LerenSection }) {
   const video = lessonVideo(themaId, section.id);
+  const summary = lessonSummary(themaId, section.id);
 
   return (
     <>
       {video && <LessonVideo key={video.src} video={video} title={section.title} />}
       <SectionBody section={section} />
+      {summary && <ExamSummary data={summary} />}
     </>
   );
 }
 
 function SectionBody({ section }: { section: LerenSection }) {
-  const hasMarkers = MARKER_RE.test(section.contentHtml);
-  MARKER_RE.lastIndex = 0;
-
-  if (!hasMarkers && !section.stepTimelines) {
-    return (
-      <div
-        className="leren-section-content"
-        style={{ paddingBottom: 0 }}
-        dangerouslySetInnerHTML={{ __html: section.contentHtml }}
-      />
-    );
-  }
-
-  type Part =
-    | { type: 'html'; html: string }
-    | { type: 'timeline'; id: string }
-    | { type: 'widget'; id: string };
-
-  const parts: Part[] = [];
+  const parts: React.ReactNode[] = [];
   let lastIndex = 0;
-  let match: RegExpExecArray | null;
+  const pushHtml = (html: string) => {
+    if (html.trim()) parts.push(<div key={parts.length} dangerouslySetInnerHTML={{ __html: html }} />);
+  };
 
-  MARKER_RE.lastIndex = 0;
-  while ((match = MARKER_RE.exec(section.contentHtml)) !== null) {
-    if (match.index > lastIndex) {
-      parts.push({ type: 'html', html: section.contentHtml.slice(lastIndex, match.index) });
-    }
-    const markerType = match[1];
-    const id = match[2];
-    if (markerType === 'STEP_TIMELINE') {
-      parts.push({ type: 'timeline', id });
-    } else {
-      parts.push({ type: 'widget', id });
-    }
+  for (const match of section.contentHtml.matchAll(MARKER_RE)) {
+    pushHtml(section.contentHtml.slice(lastIndex, match.index));
+    const timeline = match[1] === 'STEP_TIMELINE' ? section.stepTimelines?.[match[2]] : undefined;
+    if (timeline) parts.push(<StepTimeline key={parts.length} {...timeline} />);
     lastIndex = match.index + match[0].length;
   }
-  if (lastIndex < section.contentHtml.length) {
-    parts.push({ type: 'html', html: section.contentHtml.slice(lastIndex) });
-  }
+  pushHtml(section.contentHtml.slice(lastIndex));
 
-  return (
-    <div className="leren-section-content" style={{ paddingBottom: 0 }}>
-      {parts.map((part, i) => {
-        if (part.type === 'html') {
-          return <div key={i} dangerouslySetInnerHTML={{ __html: part.html }} />;
-        }
-        if (part.type === 'timeline') {
-          const data = section.stepTimelines?.[part.id];
-          return data ? <StepTimeline key={i} {...data} /> : null;
-        }
-        /* Bij het water hing de provinciekaart alleen als beeld bij de audio. */
-        if (section.id === 'water' && part.id === 'netherlands-map') return null;
-        const Widget = WIDGETS[part.id];
-        return Widget ? <Widget key={i} /> : null;
-      })}
-    </div>
-  );
+  return <div className="leren-section-content" style={{ paddingBottom: 0 }}>{parts}</div>;
 }

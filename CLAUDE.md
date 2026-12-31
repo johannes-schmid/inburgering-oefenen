@@ -693,6 +693,9 @@ Anti-generic guardrails:
   erheen met `scripts/knm-content/upload-leren-videos.mjs`. Een nieuwe versie van een video krijgt
   een nieuw `VERSION`-nummer: de browser bewaart de oude een jaar. De docent heeft de video's nog
   niet nagekeken, dus zet er geen `ValidationChip` bij.
+- **Elk KNM-onderdeel sluit af met een examensamenvatting**, in plaats van de interactieve kaarten en
+  de audioles. De inhoud is `data/leren/samenvatting/thema-N.ts`, met het onderdeel-id als sleutel.
+  De docent heeft ze nog niet nagekeken: ook hier geen `ValidationChip`.
 - **Een luisterfragment van een les is óók een `.txt` in de repo**:
   `scripts/lesson-content/fragments/<lesslug>-<n>.txt`, geschreven door
   `generate-lesson-audio.mjs --export` vóór er één cent aan TTS is uitgegeven. Zelfde reden als bij

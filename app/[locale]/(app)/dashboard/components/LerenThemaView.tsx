@@ -43,24 +43,7 @@ export default function LerenThemaView({ slug, locale, onBack, session, supabase
   const [topicSections, setTopicSections] = useState<SectionMeta[]>([]);
   const [topicResults, setTopicResults] = useState<Record<number, boolean>>({});
   const [topicAllQuestions, setTopicAllQuestions] = useState<KnmQuestion[]>([]);
-  const [sections, setSections] = useState<LerenSection[]>(thema?.sections ?? []);
-
-  useEffect(() => {
-    if (!supabase || !thema) return;
-    supabase
-      .from('leren_content')
-      .select('anchor, audio_url, audio_cues')
-      .eq('theme_id', thema.id)
-      .not('audio_url', 'is', null)
-      .then(({ data }) => {
-        if (!data?.length) return;
-        const audioMap = new Map(data.map(r => [r.anchor, { audioUrl: r.audio_url, audioCues: r.audio_cues }]));
-        setSections(thema.sections.map(s => {
-          const a = audioMap.get(s.id);
-          return a ? { ...s, ...a } : s;
-        }));
-      });
-  }, [thema, supabase]); // eslint-disable-line react-hooks/exhaustive-deps
+  const sections = thema?.sections ?? [];
 
   useEffect(() => {
     setView('overview');
@@ -159,7 +142,6 @@ export default function LerenThemaView({ slug, locale, onBack, session, supabase
   }
 
   function goToSection(idx: number) {
-    document.querySelectorAll<HTMLAudioElement>('audio').forEach(a => { a.pause(); });
     setSectionIdx(idx);
     setVisitedSections(prev => new Set(prev).add(idx));
     setView('section');
@@ -377,7 +359,6 @@ function SectionView({ thema, sections, sectionIdx, onBack, onGoToSection, onSta
   useEffect(() => {
     if (!api) return;
     const onSelect = () => {
-      document.querySelectorAll<HTMLAudioElement>('audio').forEach(a => { a.pause(); });
       const idx = api.selectedScrollSnap();
       setCurrent(idx);
       onSectionRead(idx);

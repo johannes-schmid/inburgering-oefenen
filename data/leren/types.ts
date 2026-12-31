@@ -1,5 +1,3 @@
-import type { AudioCue } from '@/lib/leren-audio-cues';
-
 export interface QuizQuestion {
   q: string;
   options: string[];
@@ -27,8 +25,6 @@ export interface LerenSection {
   subtitle: string;
   contentHtml: string;
   stepTimelines?: Record<string, StepTimelineData>;
-  audioUrl?: string;
-  audioCues?: AudioCue[];
 }
 
 export interface LerenThema {

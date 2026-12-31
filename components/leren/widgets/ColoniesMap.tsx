@@ -1,20 +1,13 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { ComposableMap, Geographies, Geography, Marker, Line } from 'react-simple-maps';
-import type { AudioCue } from '@/lib/leren-audio-cues';
+import LessonCard from './LessonCard';
 
 const GEO_URL = '/data/world-110m.topojson';
 
 const NAVY = '#002b6d';
 const ORANGE = '#fe762c';
-
-function formatTime(seconds: number): string {
-  if (!isFinite(seconds)) return '0:00';
-  const m = Math.floor(seconds / 60);
-  const s = Math.floor(seconds % 60);
-  return `${m}:${s.toString().padStart(2, '0')}`;
-}
 
 /* ──────────────────────────────────────────────────────────────
    COLONIES — the former Dutch colonies
@@ -68,7 +61,7 @@ const COLONIES: Colony[] = [
    ────────────────────────────────────────────────────────────── */
 const NODE = {
   nederland: { id: 'nederland', label: 'Nederland', coordinates: [4.9, 52.4] as [number, number], color: NAVY,   icon: 'sailing' },
-  afrika:    { id: 'afrika',    label: 'Afrika',    coordinates: [-2, 7] as [number, number],     color: '#b45309', icon: 'groups' },
+  afrika:    { id: 'afrika',    label: 'Afrika',    coordinates: [-2, 7] as [number, number],     color: '#a24000', icon: 'groups' },
   amerika:   { id: 'amerika',   label: 'Amerika',   coordinates: [-58, 8] as [number, number],    color: ORANGE,  icon: 'agriculture' },
 };
 
@@ -101,7 +94,7 @@ const LEGS: Leg[] = [
     from: NODE.afrika.coordinates,
     to: NODE.amerika.coordinates,
     bend: 0.16,
-    color: '#b45309',
+    color: '#a24000',
     icon: 'groups',
     title: '2. Afrika → Amerika',
     cargo: 'Tot slaaf gemaakte mensen',
@@ -153,13 +146,12 @@ function bezierPoint(from: [number, number], to: [number, number], bend: number,
 
 type Mode = 'kolonien' | 'handel';
 
-export default function ColoniesMap({ audioUrl, audioCues }: { audioUrl?: string; audioCues?: AudioCue[] }) {
+export default function ColoniesMap() {
   const [mode, setMode] = useState<Mode>('kolonien');
   const [activeColony, setActiveColony] = useState<string | null>(null);
   const [activeLeg, setActiveLeg] = useState<string | null>(null);
   const [travelT, setTravelT] = useState(0);
   // The generator emits .mp3 (ElevenLabs) or .wav (macOS say); try mp3, fall back to wav.
-  const [audioExt, setAudioExt] = useState<'mp3' | 'wav'>('mp3');
 
   // Animate a marker travelling along the active trade-route leg
   useEffect(() => {
@@ -175,78 +167,6 @@ export default function ColoniesMap({ audioUrl, audioCues }: { audioUrl?: string
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [mode, activeLeg]);
-
-  // Audio lesson state (mirrors NetherlandsMap)
-  const audioRef = useRef<HTMLAudioElement>(null);
-  const cuesRef = useRef<AudioCue[]>([]);
-  const progressBarRef = useRef<HTMLDivElement>(null);
-  const [audioReady, setAudioReady] = useState(false);
-  const [playing, setPlaying] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const [subtitle, setSubtitle] = useState('');
-
-  // Prefer DB-sourced cues (via props); fall back to the static file for local dev
-  useEffect(() => {
-    if (audioCues && audioCues.length > 0) {
-      cuesRef.current = audioCues;
-      setAudioReady(true);
-    } else {
-      fetch('/audio/leren/thema1-kolonien-cues.json')
-        .then((r) => r.json())
-        .then((data: AudioCue[]) => { cuesRef.current = data; setAudioReady(true); })
-        .catch(() => {});
-    }
-  }, [audioCues]);
-
-  const handleTimeUpdate = useCallback(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    const t = audio.currentTime;
-    const cues = cuesRef.current;
-
-    let latestSubtitle: string | undefined;
-    let latestMode: Mode | null | undefined;
-    let latestColony: string | null | undefined;
-    let latestLeg: string | null | undefined;
-
-    for (let i = cues.length - 1; i >= 0; i--) {
-      if (cues[i].time > t) continue;
-      if (latestSubtitle === undefined && cues[i].subtitle !== undefined) latestSubtitle = cues[i].subtitle;
-      if (latestMode === undefined && cues[i].mode !== undefined) latestMode = cues[i].mode;
-      if (latestColony === undefined && cues[i].colony !== undefined) latestColony = cues[i].colony;
-      if (latestLeg === undefined && cues[i].leg !== undefined) latestLeg = cues[i].leg;
-      if (latestSubtitle !== undefined && latestMode !== undefined && latestColony !== undefined && latestLeg !== undefined) break;
-    }
-
-    if (latestSubtitle !== undefined) setSubtitle(latestSubtitle);
-    if (latestMode !== undefined && latestMode !== null) setMode(latestMode);
-    if (latestColony !== undefined) setActiveColony(latestColony);
-    if (latestLeg !== undefined) setActiveLeg(latestLeg);
-    setProgress(audio.duration ? t / audio.duration : 0);
-  }, []);
-
-  function togglePlay() {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (playing) {
-      audio.pause();
-      setPlaying(false);
-    } else {
-      audio.play();
-      setPlaying(true);
-    }
-  }
-
-  function seekTo(e: React.MouseEvent<HTMLDivElement>) {
-    const audio = audioRef.current;
-    const bar = progressBarRef.current;
-    if (!audio || !bar) return;
-    const rect = bar.getBoundingClientRect();
-    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    audio.currentTime = ratio * audio.duration;
-    setProgress(ratio);
-  }
 
   const projection =
     mode === 'kolonien'
@@ -294,86 +214,10 @@ export default function ColoniesMap({ audioUrl, audioCues }: { audioUrl?: string
         .travel-glow { animation: travelGlow 0.9s ease-in-out infinite; }
       `}</style>
 
-      <audio
-        ref={audioRef}
-        src={audioUrl ?? `/audio/leren/thema1-kolonien.${audioExt}`}
-        preload="metadata"
-        onTimeUpdate={handleTimeUpdate}
-        onLoadedMetadata={() => setDuration(audioRef.current?.duration ?? 0)}
-        onError={() => { if (!audioUrl && audioExt === 'mp3') setAudioExt('wav'); }}
-        onEnded={() => { setPlaying(false); setSubtitle(''); setProgress(0); }}
-      />
-
-      <div className="rounded-3xl overflow-hidden bg-white shadow-sm mb-5">
-        {/* Header */}
-        <div className="px-5 pt-5 pb-3 border-b" style={{ borderColor: 'var(--color-outline-variant)' }}>
-          <p className="text-[10px] font-bold uppercase tracking-widest mb-0.5" style={{ color: 'var(--color-primary)' }}>
-            Interactieve kaart
-          </p>
-          <p className="text-sm font-bold" style={{ color: 'var(--color-on-surface)' }}>
-            De koloniën en de driehoekshandel
-          </p>
-        </div>
-
-        {/* Audio player */}
-        {audioReady && (
-          <div className="px-4 pt-3 pb-3 border-b" style={{ borderColor: 'var(--color-outline-variant)' }}>
-            <div className="flex items-center gap-3 mb-2">
-              <button
-                onClick={togglePlay}
-                className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center transition-all"
-                style={{
-                  background: playing ? ORANGE : 'transparent',
-                  border: playing ? 'none' : `2px solid ${ORANGE}`,
-                  color: playing ? '#fff' : ORANGE,
-                }}
-                aria-label={playing ? 'Pauzeer' : 'Speel les af'}
-              >
-                <span className="material-symbols-outlined" style={{ fontSize: 18, fontVariationSettings: "'FILL' 1" }}>
-                  {playing ? 'pause' : 'play_arrow'}
-                </span>
-              </button>
-              <div className="flex-1 min-w-0">
-                <p className="text-xs font-semibold leading-none mb-0.5" style={{ color: 'var(--color-on-surface)' }}>
-                  {playing ? 'Speelt...' : 'Luister naar de les'}
-                </p>
-                <p className="text-[10px]" style={{ color: 'var(--color-on-surface-variant)' }}>
-                  De koloniën, de driehoekshandel en Keti Koti
-                </p>
-              </div>
-              <span className="text-[11px] tabular-nums shrink-0" style={{ color: 'var(--color-on-surface-variant)' }}>
-                {formatTime(duration)}
-              </span>
-            </div>
-
-            {/* Progress bar */}
-            <div
-              ref={progressBarRef}
-              onClick={seekTo}
-              className="w-full h-1.5 rounded-full cursor-pointer mb-2"
-              style={{ background: 'var(--color-outline-variant)' }}
-            >
-              <div
-                className="h-full rounded-full transition-[width] duration-100"
-                style={{ width: `${progress * 100}%`, background: ORANGE }}
-              />
-            </div>
-
-            {/* Subtitle */}
-            <div
-              className="min-h-[36px] flex items-center px-3 py-2 rounded-xl transition-all"
-              style={{ background: subtitle ? 'var(--color-surface-container-low)' : 'transparent' }}
-            >
-              {subtitle ? (
-                <p key={subtitle} className="text-xs leading-relaxed subtitle-in" style={{ color: 'var(--color-on-surface)' }}>{subtitle}</p>
-              ) : (
-                <p className="text-xs" style={{ color: 'var(--color-on-surface-variant)' }}>
-                  Druk op afspelen om de les te beluisteren
-                </p>
-              )}
-            </div>
-          </div>
-        )}
+      <LessonCard
+        kicker="Interactieve kaart"
+        title="De koloniën en de driehoekshandel"
+      >
 
         {/* Mode tabs */}
         <div className="px-4 pt-3 pb-3 flex gap-2 border-b" style={{ borderColor: 'var(--color-outline-variant)' }}>
@@ -386,7 +230,7 @@ export default function ColoniesMap({ audioUrl, audioCues }: { audioUrl?: string
               <button
                 key={t.id}
                 onClick={() => switchMode(t.id)}
-                className="flex-1 flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-all"
+                className="flex-1 flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-bold transition-[background-color,border-color,color,box-shadow,transform,opacity]"
                 style={{
                   background: on ? NAVY : 'var(--color-surface-container-low)',
                   color: on ? '#fff' : 'var(--color-on-surface-variant)',
@@ -401,7 +245,7 @@ export default function ColoniesMap({ audioUrl, audioCues }: { audioUrl?: string
 
         <div className="flex flex-col sm:flex-row">
           {/* Map */}
-          <div className="sm:w-[58%] px-1 py-2 flex items-center justify-center" style={{ background: '#eef1f6' }}>
+          <div className="sm:w-[58%] px-1 py-2 flex items-center justify-center" style={{ background: '#eef2f8' }}>
             <ComposableMap
               projection="geoMercator"
               projectionConfig={projection}
@@ -416,9 +260,9 @@ export default function ColoniesMap({ audioUrl, audioCues }: { audioUrl?: string
                       key={geo.rsmKey}
                       geography={geo}
                       style={{
-                        default: { fill: '#d7dbe3', stroke: '#eef1f6', strokeWidth: 0.5, outline: 'none' },
-                        hover:   { fill: '#d7dbe3', stroke: '#eef1f6', strokeWidth: 0.5, outline: 'none' },
-                        pressed: { fill: '#d7dbe3', stroke: '#eef1f6', strokeWidth: 0.5, outline: 'none' },
+                        default: { fill: '#d3dbe8', stroke: '#eef2f8', strokeWidth: 0.5, outline: 'none' },
+                        hover:   { fill: '#d3dbe8', stroke: '#eef2f8', strokeWidth: 0.5, outline: 'none' },
+                        pressed: { fill: '#d3dbe8', stroke: '#eef2f8', strokeWidth: 0.5, outline: 'none' },
                       }}
                     />
                   ))
@@ -544,12 +388,12 @@ export default function ColoniesMap({ audioUrl, audioCues }: { audioUrl?: string
                   style={{ background: selectedColony ? selectedColony.color : 'var(--color-surface-container-low)', transition: 'background 0.25s ease', minHeight: 96 }}>
                   {selectedColony ? (
                     <>
-                      <p className="text-[10px] font-bold uppercase tracking-widest mb-1" style={{ color: 'rgba(255,255,255,0.7)' }}>
+                      <p className="text-xs font-bold mb-1" style={{ color: 'rgba(255,255,255,0.7)' }}>
                         Kolonie · {selectedColony.modern}
                       </p>
                       <p className="font-extrabold text-base text-white leading-tight">{selectedColony.label}</p>
                       <p className="text-xs mt-1.5 leading-relaxed" style={{ color: 'rgba(255,255,255,0.92)' }}>{selectedColony.blurb}</p>
-                      <p className="text-[11px] mt-2 font-semibold text-white">{selectedColony.status}</p>
+                      <p className="text-xs mt-2 font-semibold text-white">{selectedColony.status}</p>
                     </>
                   ) : (
                     <div className="flex items-center justify-center gap-2">
@@ -567,7 +411,7 @@ export default function ColoniesMap({ audioUrl, audioCues }: { audioUrl?: string
                       <button
                         key={c.id}
                         onClick={() => setActiveColony(on ? null : c.id)}
-                        className="w-full flex items-center gap-3 rounded-xl p-2.5 transition-all duration-300 text-left"
+                        className="w-full flex items-center gap-3 rounded-xl p-2.5 transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-300 text-left"
                         style={{ background: on ? c.color : 'var(--color-surface-container-low)', boxShadow: on ? `0 0 0 2px ${c.color}40` : 'none' }}
                       >
                         <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
@@ -576,7 +420,7 @@ export default function ColoniesMap({ audioUrl, audioCues }: { audioUrl?: string
                         </div>
                         <div>
                           <p className="text-xs font-bold" style={{ color: on ? '#fff' : 'var(--color-on-surface)' }}>{c.label}</p>
-                          <p className="text-[11px]" style={{ color: on ? 'rgba(255,255,255,0.8)' : 'var(--color-on-surface-variant)' }}>{c.modern}</p>
+                          <p className="text-xs" style={{ color: on ? 'rgba(255,255,255,0.8)' : 'var(--color-on-surface-variant)' }}>{c.modern}</p>
                         </div>
                       </button>
                     );
@@ -590,7 +434,7 @@ export default function ColoniesMap({ audioUrl, audioCues }: { audioUrl?: string
                   style={{ background: selectedLeg ? selectedLeg.color : 'var(--color-surface-container-low)', transition: 'background 0.25s ease', minHeight: 96 }}>
                   {selectedLeg ? (
                     <>
-                      <p className="text-[10px] font-bold uppercase tracking-widest mb-1" style={{ color: 'rgba(255,255,255,0.7)' }}>
+                      <p className="text-xs font-bold mb-1" style={{ color: 'rgba(255,255,255,0.7)' }}>
                         {selectedLeg.cargo}
                       </p>
                       <p className="font-extrabold text-base text-white leading-tight">{selectedLeg.title}</p>
@@ -612,7 +456,7 @@ export default function ColoniesMap({ audioUrl, audioCues }: { audioUrl?: string
                       <button
                         key={leg.id}
                         onClick={() => setActiveLeg(on ? null : leg.id)}
-                        className="w-full flex items-center gap-3 rounded-xl p-2.5 transition-all duration-300 text-left"
+                        className="w-full flex items-center gap-3 rounded-xl p-2.5 transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-300 text-left"
                         style={{ background: on ? leg.color : 'var(--color-surface-container-low)', boxShadow: on ? `0 0 0 2px ${leg.color}40` : 'none' }}
                       >
                         <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
@@ -621,7 +465,7 @@ export default function ColoniesMap({ audioUrl, audioCues }: { audioUrl?: string
                         </div>
                         <div>
                           <p className="text-xs font-bold" style={{ color: on ? '#fff' : 'var(--color-on-surface)' }}>{leg.title}</p>
-                          <p className="text-[11px]" style={{ color: on ? 'rgba(255,255,255,0.8)' : 'var(--color-on-surface-variant)' }}>{leg.cargo}</p>
+                          <p className="text-xs" style={{ color: on ? 'rgba(255,255,255,0.8)' : 'var(--color-on-surface-variant)' }}>{leg.cargo}</p>
                         </div>
                       </button>
                     );
@@ -631,22 +475,22 @@ export default function ColoniesMap({ audioUrl, audioCues }: { audioUrl?: string
             )}
 
             {/* KNM exam tip */}
-            <div className="rounded-xl p-3 flex gap-2" style={{ background: '#fffbeb', border: '1px solid #fde68a' }}>
-              <span className="material-symbols-outlined shrink-0 mt-0.5" style={{ color: '#f59e0b', fontSize: 15 }}>lightbulb</span>
-              <p className="text-[11px] leading-relaxed" style={{ color: '#78350f' }}>
+            <div className="rounded-xl p-3 flex gap-2" style={{ background: '#fcecdd', border: '1px solid #ffcfb0' }}>
+              <span className="material-symbols-outlined shrink-0 mt-0.5" style={{ color: '#a24000', fontSize: 15 }}>lightbulb</span>
+              <p className="text-xs leading-relaxed" style={{ color: '#a24000' }}>
                 <strong>Examentip:</strong> in <strong>1863</strong> werd de slavernij afgeschaft — elk jaar herdacht op <strong>1 juli (Keti Koti)</strong>.
               </p>
             </div>
           </div>
         </div>
-      </div>
+      </LessonCard>
     </>
   );
 }
 
 function labelStyle(color: string): React.CSSProperties {
   return {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: 800,
     fill: color,
     paintOrder: 'stroke',

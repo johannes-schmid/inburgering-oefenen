@@ -155,7 +155,6 @@ export default function LerenThemaClient({ locale, slug }: { locale: string; slu
   }
 
   function goToSection(idx: number) {
-    document.querySelectorAll<HTMLAudioElement>('audio').forEach(a => { a.pause(); });
     setSectionIdx(idx);
     setView('section');
     window.scrollTo(0, 0);

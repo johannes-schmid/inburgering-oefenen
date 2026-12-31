@@ -1,9 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { AudioCue } from '@/lib/leren-audio-cues';
-import { useLessonAudio } from './useLessonAudio';
-import LessonPlayerBar, { LessonHeader } from './LessonPlayerBar';
+import LessonCard from './LessonCard';
 
 type Cover = 'opstal' | 'inboedel';
 const COVER: Record<Cover, { label: string; detail: string; color: string }> = {
@@ -26,15 +24,14 @@ const VERZEKERINGEN = [
   { key: 'inboedel', label: 'Inboedel', verplicht: false, detail: 'Handig: dekt gestolen of beschadigde spullen in je woning.' },
 ] as const;
 
-export default function OpstalInboedel({ audioUrl, audioCues }: { audioUrl?: string; audioCues?: AudioCue[] }) {
-  const engine = useLessonAudio(audioUrl, audioCues, '/audio/leren/thema2-belastingen');
+export default function OpstalInboedel() {
   const [coverClick, setCoverClick] = useState<Cover | null>(null);
   const [belClick, setBelClick] = useState<string | null>(null);
   const [verzClick, setVerzClick] = useState<string | null>(null);
 
-  const cover = (coverClick ?? engine.state.cover ?? null) as Cover | null;
-  const belasting = belClick ?? (engine.state.belasting as string | undefined) ?? null;
-  const verzekering = verzClick ?? (engine.state.verzekering as string | undefined) ?? null;
+  const cover = coverClick;
+  const belasting = belClick;
+  const verzekering = verzClick;
 
   const opstalOn = cover === 'opstal';
   const inboedelOn = cover === 'inboedel';
@@ -43,10 +40,9 @@ export default function OpstalInboedel({ audioUrl, audioCues }: { audioUrl?: str
   const verzInfo = VERZEKERINGEN.find(v => v.key === verzekering);
 
   return (
-    <div className="rounded-3xl overflow-hidden bg-white shadow-sm mb-5">
-      <LessonHeader title="Belastingen & verzekeringen — klik op het huis" />
-      {engine.ready && <LessonPlayerBar engine={engine} hint="Gemeentelijke belastingen, opstal vs. inboedel en huurtoeslag" />}
-      <audio {...engine.audioProps} />
+    <LessonCard
+      title="Belastingen & verzekeringen — klik op het huis"
+    >
 
       <div className="p-5 flex flex-col gap-5">
         {/* Clickable house: opstal vs inboedel */}
@@ -77,7 +73,7 @@ export default function OpstalInboedel({ audioUrl, audioCues }: { audioUrl?: str
           <div className="w-full sm:w-[45%] rounded-2xl p-4 flex flex-col justify-center" style={{ minHeight: 96, background: cover ? COVER[cover].color : 'var(--color-surface-container-low)', transition: 'background .25s' }}>
             {cover ? (
               <>
-                <p className="text-[10px] font-bold uppercase tracking-widest mb-1.5" style={{ color: 'rgba(255,255,255,0.65)' }}>{COVER[cover].label}</p>
+                <p className="text-xs font-bold mb-1.5" style={{ color: 'rgba(255,255,255,0.65)' }}>{COVER[cover].label}</p>
                 <p className="text-xs leading-relaxed text-white" style={{ opacity: 0.93 }}>{COVER[cover].detail}</p>
               </>
             ) : (
@@ -88,13 +84,13 @@ export default function OpstalInboedel({ audioUrl, audioCues }: { audioUrl?: str
 
         {/* Gemeentelijke belastingen */}
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-widest mb-2.5" style={{ color: 'var(--color-on-surface-variant)' }}>Gemeentelijke belastingen — elk jaar, verschilt per gemeente</p>
+          <p className="text-xs font-bold mb-2.5" style={{ color: 'var(--color-on-surface-variant)' }}>Gemeentelijke belastingen — elk jaar, verschilt per gemeente</p>
           <div className="flex flex-wrap gap-1.5">
             {BELASTINGEN.map(b => {
               const active = belasting === b.key;
               return (
                 <button key={b.key} type="button" onClick={() => setBelClick(active ? null : b.key)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold transition-all active:scale-95"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold transition-[background-color,border-color,color,box-shadow,transform,opacity] active:scale-95"
                   style={{ background: active ? 'var(--color-primary)' : 'var(--color-surface-container)', color: active ? '#fff' : 'var(--color-on-surface)' }}>
                   <span className="material-symbols-outlined" style={{ fontSize: 13 }}>{b.icon}</span>{b.label}
                 </button>
@@ -106,16 +102,16 @@ export default function OpstalInboedel({ audioUrl, audioCues }: { audioUrl?: str
 
         {/* Verzekeringen */}
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-widest mb-2.5" style={{ color: 'var(--color-on-surface-variant)' }}>Verzekeringen — twee verplicht, twee handig</p>
+          <p className="text-xs font-bold mb-2.5" style={{ color: 'var(--color-on-surface-variant)' }}>Verzekeringen — twee verplicht, twee handig</p>
           <div className="flex flex-wrap gap-1.5">
             {VERZEKERINGEN.map(v => {
               const active = verzekering === v.key;
               return (
                 <button key={v.key} type="button" onClick={() => setVerzClick(active ? null : v.key)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold transition-all active:scale-95"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold transition-[background-color,border-color,color,box-shadow,transform,opacity] active:scale-95"
                   style={{ background: active ? 'var(--color-primary)' : 'var(--color-surface-container)', color: active ? '#fff' : 'var(--color-on-surface)' }}>
                   {v.label}
-                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: v.verplicht ? '#fee2e2' : '#e5e7eb', color: v.verplicht ? '#b91c1c' : '#6b7280' }}>
+                  <span className="text-xs font-bold px-1.5 py-0.5 rounded-full" style={{ background: v.verplicht ? '#fbe9e9' : '#e3e9f3', color: v.verplicht ? '#ba1a1a' : '#4c5874' }}>
                     {v.verplicht ? 'VERPLICHT' : 'HANDIG'}
                   </span>
                 </button>
@@ -126,15 +122,15 @@ export default function OpstalInboedel({ audioUrl, audioCues }: { audioUrl?: str
         </div>
 
         {/* Huurtoeslag */}
-        <div className="rounded-2xl p-4" style={{ background: '#f0fdf4', border: '1px solid #bbf7d0' }}>
-          <p className="text-sm font-bold mb-1.5 flex items-center gap-1.5" style={{ color: '#15803d' }}>
+        <div className="rounded-2xl p-4" style={{ background: '#e2f1e9', border: '1px solid #bfe0cf' }}>
+          <p className="text-sm font-bold mb-1.5 flex items-center gap-1.5" style={{ color: '#2b7a5c' }}>
             <span className="material-symbols-outlined" style={{ fontSize: 18 }}>savings</span>Huurtoeslag — hulp bij hoge huur
           </p>
-          <p className="text-xs leading-relaxed" style={{ color: '#166534' }}>
+          <p className="text-xs leading-relaxed" style={{ color: '#1c5a42' }}>
             Kun je de huur moeilijk betalen? Dan heb je misschien recht op huurtoeslag van de overheid. Je inkomen en huur mogen niet te hoog zijn. Aanvragen doe je bij <strong>Dienst Toeslagen</strong> (Belastingdienst). Verandert je inkomen? Geef dat <strong>direct door</strong> — anders moet je geld terugbetalen.
           </p>
         </div>
       </div>
-    </div>
+    </LessonCard>
   );
 }

@@ -1,9 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import type { AudioCue } from '@/lib/leren-audio-cues';
-import { useLessonAudio } from './useLessonAudio';
-import LessonPlayerBar, { LessonHeader } from './LessonPlayerBar';
+import { useState } from 'react';
+import LessonCard from './LessonCard';
 
 type Pad = 'huren' | 'kopen';
 interface Step { title: string; detail: string }
@@ -38,27 +36,19 @@ const WACHTTIJD = [
   { stad: 'Kleinere gemeente', jaren: '2–3 jaar' },
 ];
 
-export default function HuisVinden({ audioUrl, audioCues }: { audioUrl?: string; audioCues?: AudioCue[] }) {
-  const engine = useLessonAudio(audioUrl, audioCues, '/audio/leren/thema2-huis-vinden');
+export default function HuisVinden() {
   const [padClick, setPadClick] = useState<Pad | null>(null);
   const [openClick, setOpenClick] = useState<number | null>(null);
   const [stad, setStad] = useState(0);
 
-  const pad = (padClick ?? engine.state.pad ?? 'huren') as Pad;
-  const audioStap = (engine.state.stap ?? null) as number | null;
+  const pad = padClick ?? 'huren';
   const color = PADS[pad].color;
   const steps = STEPS[pad];
 
-  // When the audio switches route, drop a manual step click so the audio drives.
-  useEffect(() => { setOpenClick(null); }, [engine.state.pad]);
-
-  const open = openClick ?? audioStap;
-
   return (
-    <div className="rounded-3xl overflow-hidden bg-white shadow-sm mb-5">
-      <LessonHeader title="Een huis vinden — kies je route" />
-      {engine.ready && <LessonPlayerBar engine={engine} hint="Stap voor stap een huur- of koopwoning vinden" />}
-      <audio {...engine.audioProps} />
+    <LessonCard
+      title="Een huis vinden — kies je route"
+    >
 
       <div className="p-5">
         {/* Route splitter */}
@@ -71,7 +61,7 @@ export default function HuisVinden({ audioUrl, audioCues }: { audioUrl?: string;
                 key={key}
                 type="button"
                 onClick={() => { setPadClick(key); setOpenClick(null); }}
-                className="rounded-2xl py-3.5 px-4 flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
+                className="rounded-full py-3.5 px-4 flex items-center justify-center gap-2 transition-[background-color,border-color,color,box-shadow,transform,opacity] active:scale-[0.98]"
                 style={{
                   background: active ? p.color : 'var(--color-surface-container-low)',
                   border: `1.5px solid ${active ? p.color : 'transparent'}`,
@@ -89,8 +79,7 @@ export default function HuisVinden({ audioUrl, audioCues }: { audioUrl?: string;
         <ol className="list-none p-0 m-0">
           {steps.map((s, i) => {
             const n = i + 1;
-            const passed = audioStap != null && n <= audioStap;
-            const isOpen = open === n;
+            const isOpen = openClick === n;
             const isLast = i === steps.length - 1;
             return (
               <li key={n} className="flex gap-3">
@@ -99,16 +88,15 @@ export default function HuisVinden({ audioUrl, audioCues }: { audioUrl?: string;
                   <button
                     type="button"
                     onClick={() => setOpenClick(isOpen ? -1 : n)}
-                    className="w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center shrink-0 transition-all"
+                    className="w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center shrink-0 transition-[background-color,border-color,color,box-shadow,transform,opacity]"
                     style={{
-                      background: passed || isOpen ? color : 'var(--color-surface-container)',
-                      color: passed || isOpen ? '#fff' : 'var(--color-on-surface-variant)',
-                      boxShadow: n === audioStap ? `0 0 0 4px ${color}33` : 'none',
+                      background: isOpen ? color : 'var(--color-surface-container)',
+                      color: isOpen ? '#fff' : 'var(--color-on-surface-variant)',
                     }}
                   >
                     {n}
                   </button>
-                  {!isLast && <div className="w-0.5 flex-1 my-1" style={{ background: passed ? color : 'var(--color-outline-variant)', minHeight: 14 }} />}
+                  {!isLast && <div className="w-0.5 flex-1 my-1" style={{ background: 'var(--color-outline-variant)', minHeight: 14 }} />}
                 </div>
                 {/* content */}
                 <div className={`flex-1 min-w-0 ${isLast ? 'pb-0' : 'pb-3'}`}>
@@ -118,16 +106,16 @@ export default function HuisVinden({ audioUrl, audioCues }: { audioUrl?: string;
                       {s.title}
                     </p>
                   </button>
-                  <div className="overflow-hidden transition-all" style={{ maxHeight: isOpen ? 160 : 0, opacity: isOpen ? 1 : 0 }}>
+                  <div className="overflow-hidden transition-[background-color,border-color,color,box-shadow,transform,opacity]" style={{ maxHeight: isOpen ? 160 : 0, opacity: isOpen ? 1 : 0 }}>
                     <p className="text-xs leading-relaxed mt-1" style={{ color: 'var(--color-on-surface-variant)' }}>{s.detail}</p>
                     {/* Wachttijd-simulator under step 1 of huren */}
                     {pad === 'huren' && n === 1 && (
                       <div className="mt-2 rounded-xl p-3" style={{ background: 'var(--color-surface-container-low)' }}>
-                        <p className="text-[10px] font-bold uppercase tracking-wider mb-1.5" style={{ color: 'var(--color-on-surface-variant)' }}>Hoe lang wacht ik?</p>
+                        <p className="text-xs font-bold mb-1.5" style={{ color: 'var(--color-on-surface-variant)' }}>Hoe lang wacht ik?</p>
                         <div className="flex flex-wrap gap-1.5 mb-2">
                           {WACHTTIJD.map((w, wi) => (
                             <button key={wi} type="button" onClick={() => setStad(wi)}
-                              className="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all"
+                              className="px-2.5 py-1 rounded-full text-xs font-semibold transition-[background-color,border-color,color,box-shadow,transform,opacity]"
                               style={{ background: stad === wi ? color : 'var(--color-surface-container)', color: stad === wi ? '#fff' : 'var(--color-on-surface)' }}>
                               {w.stad}
                             </button>
@@ -145,13 +133,13 @@ export default function HuisVinden({ audioUrl, audioCues }: { audioUrl?: string;
           })}
         </ol>
 
-        <div className="rounded-xl p-3 flex gap-2 mt-4" style={{ background: 'var(--color-surface-container-high)' }}>
-          <span className="material-symbols-outlined shrink-0 mt-0.5" style={{ color: '#2563eb', fontSize: 16 }}>school</span>
-          <p className="text-[11px] leading-relaxed" style={{ color: '#1e3a8a' }}>
+        <div className="rounded-xl p-3 flex gap-2 mt-4" style={{ background: '#eef2f8', border: '1px solid #9db8ff' }}>
+          <span className="material-symbols-outlined shrink-0 mt-0.5" style={{ color: '#1d428a', fontSize: 16 }}>school</span>
+          <p className="text-xs leading-relaxed" style={{ color: '#1d428a' }}>
             <strong>Examentip:</strong> geef je nieuwe adres altijd <strong>binnen 5 dagen</strong> door aan de gemeente — bij huren én kopen, en ook als je gaat samenwonen. Je adres komt in de <strong>BRP</strong>.
           </p>
         </div>
       </div>
-    </div>
+    </LessonCard>
   );
 }
