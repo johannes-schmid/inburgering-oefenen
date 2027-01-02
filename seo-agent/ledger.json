@@ -154,6 +154,19 @@
       "source": "handmatige analyse 2026-12-11 op data/2026-W49/gsc.json",
       "window_end": "2027-01-22",
       "verdict": null
+    },
+    {
+      "id": "2027-01-02-oefenexamen-niveau-titel",
+      "date": "2027-01-02",
+      "site": "inburgering",
+      "page": "/nl/oefenexamen/a2, /nl/oefenexamen/b1",
+      "change": "meta_title oefenexamen.level (nl): \"Inburgeringsexamen {level} oefenen\" -> \"Inburgering examen oefenen {level}\" (PR #15, nog niet samengevoegd)",
+      "hypothesis": "De titel met de woordvolgorde van de zoekopdracht (\"inburgering examen oefenen a2/b1\") geeft meer clicks op bestaande vertoningen op positie 8-15",
+      "metric": "ctr+clicks on \"inburgering examen oefenen a2|b1\", \"oefenen examen a2|b1\"",
+      "source": "seo-agent/reports/2026-W53.md, PR #15",
+      "window_end": "2027-02-06",
+      "verdict": null,
+      "verdict_note": null
     }
   ]
 }

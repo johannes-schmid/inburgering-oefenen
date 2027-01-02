@@ -1,6 +1,6 @@
 {
   "$comment": "De to-dolijst op /admin/seo, in het Engels (besluit eigenaar, 26-10). De zaterdagrun (/seo-weekly) schrijft dit bestand: nieuwe taken erbij, status bijwerken, nooit een id hergebruiken. Elke taak heeft why, steps en expect. Ambers taken dragen minutes, en hun som per week blijft onder rules.amber_minutes_per_week in config.json.",
-  "updated": "2026-12-19",
+  "updated": "2027-01-02",
   "items": [
     {
       "id": "2026-10-26-manual-actions",
@@ -364,6 +364,24 @@
       ],
       "expect": "With Google access the next Friday snapshot shows whether Google traffic fell too; a seasonal or one-site cause is visible within one weekly run.",
       "source": "data/2026-W51/posthog.json, bing.json",
+      "status": "open"
+    },
+    {
+      "id": "2027-01-02-google-dip-12-21",
+      "created": "2027-01-02",
+      "site": "inburgering",
+      "owner": "eigenaar",
+      "kind": "measurement",
+      "priority": "next",
+      "task": "Check why Google impressions collapsed on 20 and 21 December and whether it repeats",
+      "why": "gsc.json daily: 12-20 195 impressions (-80% vs the 7-day average of ~1,060) and 12-21 27 (-97%), back to 1,006 on 12-22. Same pattern as 12-14/12-15. Bing did not drop on those days (467 and 719 impressions, bing.json). Commits on 12-20 and 12-22 were rebuilds after a failed font fetch on Vercel. Indexed URLs in the inspected sample went 45 -> 41 and Crawled-not-indexed 3 -> 7 (indexing.json, W51 vs W53).",
+      "steps": [
+        "In Search Console open Settings > Crawl stats and look at 20-21 December for a spike in 5xx or timeouts.",
+        "In Vercel open Deployments and check whether the production deployments on 20 and 22 December failed or were down in between.",
+        "Note the result in this task; if it repeats a third time, run a URL Inspection on /nl and /nl/platform on the day."
+      ],
+      "expect": "Crawl stats or deployment logs either show an outage on 20-21 December (fix the font fetch) or show nothing, which points at Search Console reporting. The next Friday snapshot shows whether more single-day drops appear.",
+      "source": "data/2026-W53/gsc.json, bing.json, indexing.json",
       "status": "open"
     }
   ]

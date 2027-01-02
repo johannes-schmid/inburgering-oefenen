@@ -1,6 +1,6 @@
 {
   "$comment": "Voorgestelde landingspagina's (richting A, 'probeer direct': de pagina opent met een echte, nagekeken examenopgave en één knop 'Start gratis' naar het platform; geen prijzen). De zaterdagrun (/seo-weekly) zet hier elke week twee à drie varianten bij en werkt de status bij; ze verschijnen als rij op /admin/seo, achter het filter Landing pages. Ids nooit hergebruiken; een idee dat afvalt krijgt status 'dismissed' en blijft staan. Teksten zijn Engels (besluit eigenaar, 26-10): ze zijn voor de eigenaar.",
-  "updated": "2026-12-19",
+  "updated": "2027-01-02",
   "rules": {
     "direction": "A",
     "suggestions_per_week": [
@@ -202,6 +202,29 @@
       ],
       "owner": "agent",
       "note": "Weak evidence: low positions and small counts. Suggestion only; the owner may prefer to wait for the live page to be indexed longer."
+    },
+    {
+      "id": "2026-W53-b1-examen-proefvraag",
+      "created": "2027-01-02",
+      "week": "2026-W53",
+      "status": "suggested",
+      "kind": "new",
+      "path": "/nl/b1-examen-proefvraag",
+      "query": "inburgering examen b1",
+      "title": "Inburgering B1-examen: probeer eerst een echte opgave",
+      "variant": "Hero opens on one answerable Lezen B1 question from exam 1 (a different onderdeel and level from all earlier rows, which are A2 or ONA). One button: Start gratis. Below: what the B1 examen asks per onderdeel (counts only from data/skills.ts; Luisteren B1 is not claimed), Amber, FAQ. Question answered: \"what does the B1 exam look like?\", not \"where do I practise?\".",
+      "demand": 399,
+      "evidence": "Six B1 orientation queries, 1 click in total, positions 17-62 in the 28 days to 12-30 (gsc.json current.query): \"inburgering examen b1\" 107, \"nederland b1 niveau\" 90, \"inburgering exam b1\" 69, \"b1 inburgering\" 59, \"inburgering b1\" 44, \"inburgeringsexamen b1\" 30. Today they land on /nl/oefenexamen/b1 (66 for the first query) and on the A2/B1 guide (26), per gsc.json current.query_page.",
+      "competitor": "Not researched this week; competitors-analysis.json not re-read for this row.",
+      "why": "Searchers who do not yet know what the B1 exam is get a practice overview or a combined A2/B1 guide. A page that shows one real question answers the question behind the query. Weak evidence: low positions, small counts, and the level page already ranks at position 11 for the oefenen variants.",
+      "checks": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "owner": "amber",
+      "note": "Suggestion only, not built. Overlap risk with /nl/oefenexamen/b1 and the taalexamens guide: the owner decides. Only one proposal this week (rule says 2-3) because the other candidates are practice-page queries (spreken/luisteren A2) that the focus rule excludes or that are already proposed or dismissed (W46, W51)."
     }
   ]
 }
